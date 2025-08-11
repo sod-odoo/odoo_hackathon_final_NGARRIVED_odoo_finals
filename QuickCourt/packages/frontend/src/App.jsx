@@ -291,9 +291,10 @@ const usePageLoading = () => {
 const ConditionalLayout = () => {
   const location = useLocation();
   const isLandingPage = location.pathname === '/';
+  const isFacilityOwnerPage = location.pathname.startsWith('/facility/');
   
-  if (isLandingPage) {
-    return null; // Don't render navbar and footer on landing page
+  if (isLandingPage || isFacilityOwnerPage) {
+    return null; // Don't render navbar and footer on landing page or facility owner pages
   }
   
   return (

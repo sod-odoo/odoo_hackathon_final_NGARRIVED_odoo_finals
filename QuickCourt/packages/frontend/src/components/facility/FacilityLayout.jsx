@@ -1,10 +1,41 @@
-import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTheme } from '../../contexts/ThemeContext';
 
 const FacilityLayout = ({ children }) => {
-  const { isDark } = useTheme();
+  const { isDark, toggleTheme } = useTheme();
   const location = useLocation();
+  const navigate = useNavigate();
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [userRole, setUserRole] = useState('');
+  const [userEmail, setUserEmail] = useState('');
+
+  // Check authentication status on component mount
+  useEffect(() => {
+    const role = localStorage.getItem('userRole');
+    const email = localStorage.getItem('userEmail');
+    
+    if (role && email) {
+      setIsLoggedIn(true);
+      setUserRole(role);
+      setUserEmail(email);
+    } else {
+      setIsLoggedIn(false);
+      setUserRole('');
+      setUserEmail('');
+    }
+  }, []);
+
+  // Handle logout
+  const handleLogout = () => {
+    localStorage.removeItem('userRole');
+    localStorage.removeItem('userEmail');
+    localStorage.removeItem('userFullName');
+    setIsLoggedIn(false);
+    setUserRole('');
+    setUserEmail('');
+    navigate('/');
+  };
 
   const navLinks = [
     { path: '/facility/dashboard', label: 'Dashboard' },
@@ -67,16 +98,84 @@ const FacilityLayout = ({ children }) => {
                 } focus:ring-0 focus:outline-none`}
               />
             </div>
+
+            {/* Theme Toggle */}
+            <button
+              onClick={toggleTheme}
+              className={`flex items-center justify-center h-10 px-2.5 rounded-lg ${
+                isDark ? 'bg-[#1f2e2c] text-white hover:bg-[#2b403d]' : 'bg-[#eaf1f0] text-[#101817] hover:bg-[#d4e2e0]'
+              } transition-colors duration-200`}
+              aria-label="Toggle theme"
+            >
+              {isDark ? (
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256">
+                  <path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.11,64.11,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32L186.34,58.34A8,8,0,0,0,192,72Zm5.66,114.34A8,8,0,0,0,192,184a8,8,0,0,0-5.66,2.34l-16,16a8,8,0,0,0,11.32,11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/>
+                </svg>
+              ) : (
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256">
+                  <path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,188.9A88,88,0,0,1,65.81,65.81a89,89,0,0,1,23.77-9.75A80.32,80.32,0,0,0,176,136,79.85,79.85,0,0,0,198.63,88.58A89,89,0,0,1,188.9,188.9Z"/>
+                </svg>
+              )}
+            </button>
+
+            {/* Notifications */}
             <button
               className={`flex items-center justify-center h-10 px-2.5 rounded-lg ${
-                isDark ? 'bg-[#1f2e2c] text-white' : 'bg-[#eaf1f0] text-[#101817]'
-              }`}
+                isDark ? 'bg-[#1f2e2c] text-white hover:bg-[#2b403d]' : 'bg-[#eaf1f0] text-[#101817] hover:bg-[#d4e2e0]'
+              } transition-colors duration-200`}
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256">
                 <path d="M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.81a40,40,0,0,0,78.38,0H208a16,16,0,0,0,13.8-24.06ZM128,216a24,24,0,0,1-22.62-16h45.24A24,24,0,0,1,128,216ZM48,184c7.7-13.24,16-43.92,16-80a64,64,0,1,1,128,0c0,36.05,8.28,66.73,16,80Z" />
               </svg>
             </button>
-            <div className="size-10 rounded-full bg-cover bg-center bg-no-repeat" style={{ backgroundImage: 'url("/path/to/facility-owner-avatar.jpg")' }} />
+
+            {/* User Menu */}
+            {isLoggedIn ? (
+              <div className="flex items-center gap-4">
+                <div className="flex flex-col items-end">
+                  <span className={`text-xs font-medium ${isDark ? 'text-[#9dbeb9]' : 'text-[#5c8a83]'}`}>
+                    {userRole === 'facility-owner' ? 'Facility Owner' : userRole === 'admin' ? 'Admin' : 'Customer'}
+                  </span>
+                  <span className={`text-sm font-medium ${isDark ? 'text-white' : 'text-[#101817]'}`}>
+                    {userEmail}
+                  </span>
+                </div>
+                <Link to="/facility/profile" className="size-10 rounded-full bg-cover bg-center bg-no-repeat" style={{ backgroundImage: 'url("/path/to/facility-owner-avatar.jpg")' }} />
+                <button
+                  onClick={handleLogout}
+                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 ${
+                    isDark 
+                      ? 'bg-[#1f2e2c] text-white border border-[#3d5c57] hover:bg-[#2b403d]' 
+                      : 'bg-[#eaf1f0] text-[#101817] border border-[#d4e2e0] hover:bg-[#d4e2e0]'
+                  }`}
+                >
+                  Logout
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-4">
+                <Link
+                  to="/login"
+                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 ${
+                    isDark 
+                      ? 'bg-[#1f2e2c] text-white border border-[#3d5c57] hover:bg-[#2b403d]' 
+                      : 'bg-[#eaf1f0] text-[#101817] border border-[#d4e2e0] hover:bg-[#d4e2e0]'
+                  }`}
+                >
+                  Login
+                </Link>
+                <Link
+                  to="/signup"
+                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 ${
+                    isDark 
+                      ? 'bg-[#67ccbd] text-white hover:bg-[#5c8a83]' 
+                      : 'bg-[#67ccbd] text-white hover:bg-[#5c8a83]'
+                  }`}
+                >
+                  Sign Up
+                </Link>
+              </div>
+            )}
           </div>
         </header>
         <main className="flex-1 px-40 py-5">
