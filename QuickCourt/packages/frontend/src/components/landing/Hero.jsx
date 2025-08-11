@@ -201,7 +201,11 @@ const Hero = () => {
               >
                 <Link
                   to="/venues"
-                  className="btn btn-outline text-lg px-8 py-4 w-full sm:w-auto"
+                  className={`text-lg px-8 py-4 w-full sm:w-auto inline-flex items-center justify-center rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary ${
+                    isDark 
+                      ? 'bg-transparent border-2 border-white text-white hover:bg-white hover:text-gray-900' 
+                      : 'bg-transparent border-2 border-primary text-primary hover:bg-primary hover:text-white'
+                  }`}
                 >
                   Explore Venues
                 </Link>

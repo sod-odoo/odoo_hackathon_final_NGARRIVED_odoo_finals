@@ -16,7 +16,7 @@ const HowItWorks = () => {
       opacity: 1,
       transition: {
         staggerChildren: 0.2,
-        delayChildren: 0.1
+        delayChildren: 0.2
       }
     }
   };
@@ -126,7 +126,7 @@ const HowItWorks = () => {
 
         {/* Steps Grid */}
         <motion.div 
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8"
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8"
           variants={containerVariants}
         >
           {steps.map((step, index) => {

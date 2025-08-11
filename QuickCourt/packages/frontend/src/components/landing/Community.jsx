@@ -1,7 +1,36 @@
 import React from 'react';
+import { motion } from 'framer-motion';
+import { useLandingTheme } from '../../contexts/LandingThemeContext';
 import useCounter from './useCounter';
 
 const Community = () => {
+  const { isDark } = useLandingTheme();
+
+  // Animation variants
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.2,
+        delayChildren: 0.2
+      }
+    }
+  };
+
+  const itemVariants = {
+    hidden: { y: 60, opacity: 0 },
+    visible: {
+      y: 0,
+      opacity: 1,
+      transition: {
+        type: "spring",
+        stiffness: 100,
+        damping: 15
+      }
+    }
+  };
+
   // Community stats data
   const stats = [
     {
@@ -32,7 +61,16 @@ const Community = () => {
   const counters = [counter1, counter2, counter3];
 
   return (
-    <section id="community" className="py-20 bg-gray-900 text-white w-full overflow-x-hidden">
+    <motion.section 
+      id="community" 
+      className={`py-20 w-full overflow-x-hidden transition-colors duration-500 ${
+        isDark ? 'bg-gray-800 text-white' : 'bg-gray-900 text-white'
+      }`}
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.3 }}
+      variants={containerVariants}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           {/* Community Visual */}
@@ -125,7 +163,7 @@ const Community = () => {
           </div>
         </div>
       </div>
-    </section>
+    </motion.section>
   );
 };
 

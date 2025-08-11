@@ -1,9 +1,38 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { useLandingTheme } from '../../contexts/LandingThemeContext';
 import SvgLogo from './icons/SvgLogo';
 import { SvgTwitter, SvgFacebook, SvgInstagram, SvgLinkedIn } from './icons/SvgSocial';
 
 const Footer = () => {
+  const { isDark } = useLandingTheme();
+
+  // Animation variants
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1,
+        delayChildren: 0.2
+      }
+    }
+  };
+
+  const itemVariants = {
+    hidden: { y: 30, opacity: 0 },
+    visible: {
+      y: 0,
+      opacity: 1,
+      transition: {
+        type: "spring",
+        stiffness: 100,
+        damping: 15
+      }
+    }
+  };
+
   // Quick links data
   const quickLinks = [
     { label: 'Find Venues', href: '/venues' },
@@ -58,7 +87,15 @@ const Footer = () => {
   ];
 
   return (
-    <footer className="bg-gray-900 text-white py-16 w-full overflow-x-hidden">
+    <motion.footer 
+      className={`py-16 w-full overflow-x-hidden transition-colors duration-500 ${
+        isDark ? 'bg-gray-800 text-white' : 'bg-gray-900 text-white'
+      }`}
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.1 }}
+      variants={containerVariants}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Main Footer Content */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -182,7 +219,7 @@ const Footer = () => {
           </p>
         </div>
       </div>
-    </footer>
+    </motion.footer>
   );
 };
 
