@@ -1,7 +1,10 @@
-flask
+fastapi
 uvicorn[standard]
 sqlalchemy
 python-dotenv
 passlib[bcrypt]
 python-jose[cryptography]
 pydantic[email]
+email-validator
+httpx
+python-multipart

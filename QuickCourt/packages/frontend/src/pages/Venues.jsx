@@ -1,13 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { useTheme } from '../contexts/ThemeContext';
 import VenueCard from '../components/VenueCard';
-import { mockVenues, mockSports, searchVenues, filterVenues } from '../data/mockVenues';
+import { facilitiesAPI } from '../services/api';
 import './Venues.css';
 
 const Venues = () => {
   const { isDark } = useTheme();
-  const [venues, setVenues] = useState(mockVenues);
-  const [filteredVenues, setFilteredVenues] = useState(mockVenues);
+  const [venues, setVenues] = useState([]);
+  const [filteredVenues, setFilteredVenues] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [filters, setFilters] = useState({
     sport: 'all',
@@ -21,31 +23,64 @@ const Venues = () => {
   const [showFilters, setShowFilters] = useState(false);
   const venuesPerPage = 6;
 
-  // Get unique locations
-  const locations = [...new Set(mockVenues.map(venue => venue.shortLocation))];
+  // Get unique locations from venues
+  const locations = [...new Set(venues.map(venue => venue.location))];
 
+  // Load venues from API
   useEffect(() => {
-    let result = [...mockVenues];
+    const loadVenues = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        const data = await facilitiesAPI.getAll();
+        setVenues(data);
+        setFilteredVenues(data);
+      } catch (error) {
+        setError(error.message);
+        console.error('Error loading venues:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadVenues();
+  }, []);
+
+  // Filter and search venues
+  useEffect(() => {
+    let result = [...venues];
 
     // Apply search
     if (searchTerm.trim()) {
-      result = searchVenues(searchTerm);
+      result = result.filter(venue =>
+        venue.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        venue.location.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        venue.sports.some(sport => sport.toLowerCase().includes(searchTerm.toLowerCase()))
+      );
     }
 
     // Apply filters
-    const filterParams = {
-      ...filters,
-      minPrice: filters.minPrice ? parseFloat(filters.minPrice) : undefined,
-      maxPrice: filters.maxPrice ? parseFloat(filters.maxPrice) : undefined,
-      minRating: filters.minRating ? parseFloat(filters.minRating) : undefined
-    };
+    if (filters.sport !== 'all') {
+      result = result.filter(venue => 
+        venue.sports.some(sport => sport.toLowerCase() === filters.sport.toLowerCase())
+      );
+    }
 
-    result = filterVenues(filterParams).filter(venue =>
-      searchTerm.trim() === '' || 
-      venue.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      venue.shortLocation.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      venue.sports.some(sport => sport.toLowerCase().includes(searchTerm.toLowerCase()))
-    );
+    if (filters.location !== 'all') {
+      result = result.filter(venue => venue.location === filters.location);
+    }
+
+    if (filters.minPrice) {
+      result = result.filter(venue => venue.starting_price >= parseFloat(filters.minPrice));
+    }
+
+    if (filters.maxPrice) {
+      result = result.filter(venue => venue.starting_price <= parseFloat(filters.maxPrice));
+    }
+
+    if (filters.minRating) {
+      result = result.filter(venue => venue.rating >= parseFloat(filters.minRating));
+    }
 
     // Apply sorting
     switch (sortBy) {
@@ -66,7 +101,7 @@ const Venues = () => {
 
     setFilteredVenues(result);
     setCurrentPage(1);
-  }, [searchTerm, filters, sortBy]);
+  }, [venues, searchTerm, filters, sortBy]);
 
   const handleFilterChange = (key, value) => {
     setFilters(prev => ({
@@ -179,9 +214,9 @@ const Venues = () => {
                     onChange={(e) => handleFilterChange('sport', e.target.value)}
                   >
                     <option value="all">All Sports</option>
-                    {mockSports.map(sport => (
-                      <option key={sport.id} value={sport.name}>
-                        {sport.name}
+                    {['Badminton', 'Tennis', 'Basketball', 'Volleyball', 'Football', 'Cricket'].map(sport => (
+                      <option key={sport} value={sport}>
+                        {sport}
                       </option>
                     ))}
                   </select>
@@ -246,7 +281,25 @@ const Venues = () => {
 
           {/* Results */}
           <div className="venues-results">
-            {currentVenues.length > 0 ? (
+            {loading ? (
+              <div className="loading-state">
+                <div className="loading-spinner"></div>
+                <p>Loading venues...</p>
+              </div>
+            ) : error ? (
+              <div className="error-state">
+                <div className="error-icon">
+                  <svg width="64" height="64" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                  </svg>
+                </div>
+                <h3>Error loading venues</h3>
+                <p>{error}</p>
+                <button className="btn btn-primary" onClick={() => window.location.reload()}>
+                  Try Again
+                </button>
+              </div>
+            ) : currentVenues.length > 0 ? (
               <>
                 <div className="venues-grid">
                   {currentVenues.map(venue => (
