@@ -11,6 +11,8 @@ import Discover from './pages/Discover';
 import Login from './pages/Login';
 import SignUp from './pages/SignUp';
 import Booking from './pages/Booking';
+import BookingConfirmation from './pages/BookingConfirmation';
+import TimeSlotManagement from './pages/TimeSlotManagement';
 import Profile from './pages/Profile';
 import EditProfile from './pages/EditProfile';
 import Venues from './pages/Venues';
@@ -127,6 +129,7 @@ const MainContent = () => {
       
       {/* Protected Routes */}
       <Route path="/booking/:venueId?" element={<Booking />} />
+      <Route path="/booking-confirmation/:bookingId" element={<BookingConfirmation />} />
       <Route path="/profile" element={<Profile />} />
       <Route path="/profile/edit" element={<EditProfile />} />
       <Route path="/venues" element={<Venues />} />
@@ -137,6 +140,7 @@ const MainContent = () => {
       <Route path="/facility/dashboard" element={<FacilityOwnerDashboard />} />
       <Route path="/facility/management" element={<FacilityManagement />} />
       <Route path="/facility/bookings" element={<FacilityBookings />} />
+      <Route path="/facility/time-slots" element={<TimeSlotManagement />} />
       <Route path="/facility/profile" element={<OwnerProfile />} />
       
       {/* Catch-all route for 404 */}
