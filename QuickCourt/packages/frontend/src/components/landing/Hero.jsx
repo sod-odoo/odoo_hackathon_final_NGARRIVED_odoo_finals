@@ -1,10 +1,14 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { useLandingTheme } from '../../contexts/LandingThemeContext';
+import { Link } from 'react-router-dom';
+import { useTheme } from '../../contexts/ThemeContext';
+import SvgLogo from './icons/SvgLogo';
+import SvgPlay from './icons/SvgPlay';
+import SvgSearch from './icons/SvgSearch';
+import SvgLocation from './icons/SvgLocation';
 
 const Hero = () => {
-  const { isDark } = useLandingTheme();
+  const { isDark } = useTheme();
 
   // Animation variants
   const containerVariants = {

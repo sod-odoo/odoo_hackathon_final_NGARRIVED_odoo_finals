@@ -1,241 +1,106 @@
 import React, { useState } from 'react';
-import { useTheme } from '../contexts/ThemeContext';
-import './OwnerProfile.css';
+import { useNavigate } from 'react-router-dom';
+import ProfileLayout from '../components/profile/ProfileLayout';
 
 const OwnerProfile = () => {
-  const { isDark } = useTheme();
-  const [showEditModal, setShowEditModal] = useState(false);
-  const [profileData, setProfileData] = useState({
+  const navigate = useNavigate();
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+
+  // Mock user data - replace with actual user data from your auth context
+  const user = {
     name: 'Sophia Carter',
+    contact: 'Owner',
+    avatar: 'https://example.com/avatar.jpg',
+    joinedYear: 2021,
+    about: 'Sophia Carter is the owner of QuickCourt, a platform for booking sports facilities. She is passionate about sports and making it easier for people to find and book courts.',
     email: 'sophia.carter@email.com',
     phone: '(555) 123-4567',
-    address: 'San Francisco, CA',
-    picture: 'https://lh3.googleusercontent.com/aida-public/AB6AXuA1eD3eD46ui3rILX37CuwpJGAi1A3ggp0PlTB8yf5gbY0zbdDRgPSR2MLgAYFgaHJ6xyVkEbmYD_wY0JoL3xoZgOYNUT5I7nQldDvu4C9yXv1EP2mrldK5M9KuOT0jmOejfu0A4RCO17pDt786-NuNjlj-TYruFnmPeSmK53moCKq8s4AYHYcVs5xhgKdddrx0C4yXnMCmOsV-QU-kYnGlZS_72A6U7room4NJnyZUuZBF448OgW6Xh__xGFlRsq-OIhhzgq6EkP4',
-    role: 'Owner',
-    joinedYear: '2021',
-    about: 'Sophia Carter is the owner of QuickCourt, a platform for booking sports facilities. She is passionate about sports and making it easier for people to find and book courts.'
-  });
-
-  const [editForm, setEditForm] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    address: '',
-    picture: ''
-  });
+    location: 'San Francisco, CA'
+  };
 
   const handleEditProfile = () => {
-    setEditForm({
-      name: profileData.name,
-      email: profileData.email,
-      phone: profileData.phone,
-      address: profileData.address,
-      picture: profileData.picture
-    });
-    setShowEditModal(true);
+    navigate('/edit-profile');
   };
 
-  const handleSaveProfile = (e) => {
-    e.preventDefault();
-    setProfileData(prev => ({
-      ...prev,
-      ...editForm
-    }));
-    setShowEditModal(false);
-  };
-
-  const handleInputChange = (field, value) => {
-    setEditForm(prev => ({
-      ...prev,
-      [field]: value
-    }));
-  };
-
-  const settingsItems = [
-    {
-      id: 'password',
-      title: 'Change Password',
-      icon: (
-        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
-          <path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z" />
-        </svg>
-      )
-    },
-    {
-      id: 'notifications',
-      title: 'Notifications',
-      icon: (
-        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
-          <path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z" />
-        </svg>
-      )
-    },
-    {
-      id: 'payment',
-      title: 'Payment Methods',
-      icon: (
-        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
-          <path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z" />
-        </svg>
-      )
-    },
-    {
-      id: 'logout',
-      title: 'Logout',
-      icon: (
-        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
-          <path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z" />
-        </svg>
-      )
-    }
-  ];
-
-  const handleSettingClick = (settingId) => {
-    switch (settingId) {
+  const handleSettingClick = (setting) => {
+    switch (setting) {
+      case 'password':
+        navigate('/change-password');
+        break;
       case 'notifications':
-        alert('Notification settings will be displayed here');
+        navigate('/notifications');
         break;
-      case 'privacy':
-        alert('Privacy settings will be displayed here');
+      case 'payment':
+        navigate('/payment-methods');
         break;
-      case 'security':
-        alert('Security settings will be displayed here');
-        break;
-      case 'billing':
-        alert('Billing information will be displayed here');
+      case 'logout':
+        // Handle logout
+        navigate('/login');
         break;
       default:
-        alert('Setting functionality will be implemented here');
+        break;
     }
   };
 
   return (
-    <div className={`owner-profile ${isDark ? 'dark' : 'light'}`}>
-      {/* Edit Profile Modal */}
-      {showEditModal && (
-        <div className="edit-modal">
-          <div className="modal-overlay" onClick={() => setShowEditModal(false)}></div>
-          <div className="modal-content">
-            <h2>Edit Profile</h2>
-            <form onSubmit={handleSaveProfile} className="edit-form">
-              <div className="form-group">
-                <input
-                  type="text"
-                  placeholder="Name"
-                  value={editForm.name}
-                  onChange={(e) => handleInputChange('name', e.target.value)}
-                  required
-                />
-              </div>
-              <div className="form-group">
-                <input
-                  type="email"
-                  placeholder="Email"
-                  value={editForm.email}
-                  onChange={(e) => handleInputChange('email', e.target.value)}
-                  required
-                />
-              </div>
-              <div className="form-group">
-                <input
-                  type="text"
-                  placeholder="Phone"
-                  value={editForm.phone}
-                  onChange={(e) => handleInputChange('phone', e.target.value)}
-                  required
-                />
-              </div>
-              <div className="form-group">
-                <input
-                  type="text"
-                  placeholder="Address"
-                  value={editForm.address}
-                  onChange={(e) => handleInputChange('address', e.target.value)}
-                  required
-                />
-              </div>
-              <div className="form-group">
-                <input
-                  type="url"
-                  placeholder="Profile Picture URL"
-                  value={editForm.picture}
-                  onChange={(e) => handleInputChange('picture', e.target.value)}
-                />
-              </div>
-              <div className="form-actions">
-                <button type="submit" className="save-btn">Save</button>
-                <button type="button" className="cancel-btn" onClick={() => setShowEditModal(false)}>
-                  Cancel
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+    <ProfileLayout
+      user={user}
+      onEditProfile={handleEditProfile}
+    >
+      <h2 className="text-[#101817] text-[22px] font-bold leading-tight tracking-[-0.015em] px-4 pb-3 pt-5">
+        About
+      </h2>
+      <p className="text-[#101817] text-base font-normal leading-normal pb-3 pt-1 px-4">
+        {user.about}
+      </p>
 
-      <div className="profile-container">
-        {/* Profile Header */}
-        <div className="profile-header">
-          <div className="profile-content">
-            <div className="profile-avatar">
-              <img src={profileData.picture} alt="Profile" className="avatar-image" />
-            </div>
-            <div className="profile-info">
-              <h1 className="profile-name">{profileData.name}</h1>
-              <p className="profile-role">{profileData.role}</p>
-              <p className="profile-joined">Joined in {profileData.joinedYear}</p>
-            </div>
-          </div>
-          <button className="edit-profile-btn" onClick={handleEditProfile}>
-            Edit Profile
-          </button>
+      <h2 className="text-[#101817] text-[22px] font-bold leading-tight tracking-[-0.015em] px-4 pb-3 pt-5">
+        Contact Information
+      </h2>
+      <div className="p-4 grid grid-cols-[20%_1fr] gap-x-6">
+        <div className="col-span-2 grid grid-cols-subgrid border-t border-t-[#d4e2e0] py-5">
+          <p className="text-[#5c8a83] text-sm font-normal leading-normal">Email</p>
+          <p className="text-[#101817] text-sm font-normal leading-normal">{user.email}</p>
         </div>
-
-        {/* About Section */}
-        <div className="profile-section">
-          <h2 className="section-title">About</h2>
-          <p className="about-text">{profileData.about}</p>
+        <div className="col-span-2 grid grid-cols-subgrid border-t border-t-[#d4e2e0] py-5">
+          <p className="text-[#5c8a83] text-sm font-normal leading-normal">Phone</p>
+          <p className="text-[#101817] text-sm font-normal leading-normal">{user.phone}</p>
         </div>
-
-        {/* Contact Information */}
-        <div className="profile-section">
-          <h2 className="section-title">Contact Information</h2>
-          <div className="contact-grid">
-            <div className="contact-item">
-              <span className="contact-label">Email</span>
-              <span className="contact-value">{profileData.email}</span>
-            </div>
-            <div className="contact-item">
-              <span className="contact-label">Phone</span>
-              <span className="contact-value">{profileData.phone}</span>
-            </div>
-            <div className="contact-item">
-              <span className="contact-label">Location</span>
-              <span className="contact-value">{profileData.address}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Account Settings */}
-        <div className="profile-section">
-          <h2 className="section-title">Account Settings</h2>
-          <div className="settings-list">
-            {settingsItems.map(item => (
-              <div 
-                key={item.id}
-                className="setting-item"
-                onClick={() => handleSettingClick(item.id)}
-              >
-                <span className="setting-title">{item.title}</span>
-                <div className="setting-icon">
-                  {item.icon}
-                </div>
-              </div>
-            ))}
-          </div>
+        <div className="col-span-2 grid grid-cols-subgrid border-t border-t-[#d4e2e0] py-5">
+          <p className="text-[#5c8a83] text-sm font-normal leading-normal">Location</p>
+          <p className="text-[#101817] text-sm font-normal leading-normal">{user.location}</p>
         </div>
       </div>
-    </div>
+
+      <h2 className="text-[#101817] text-[22px] font-bold leading-tight tracking-[-0.015em] px-4 pb-3 pt-5">
+        Account Settings
+      </h2>
+      
+      {/* Settings Menu */}
+      {[
+        { id: 'password', label: 'Change Password' },
+        { id: 'notifications', label: 'Notifications' },
+        { id: 'payment', label: 'Payment Methods' },
+        { id: 'logout', label: 'Logout' }
+      ].map((setting) => (
+        <div 
+          key={setting.id}
+          className="flex items-center gap-4 bg-[#f9fbfb] px-4 min-h-14 justify-between cursor-pointer hover:bg-[#eaf1f0]"
+          onClick={() => handleSettingClick(setting.id)}
+        >
+          <p className="text-[#101817] text-base font-normal leading-normal flex-1 truncate">
+            {setting.label}
+          </p>
+          <div className="shrink-0">
+            <div className="text-[#101817] flex size-7 items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 256 256">
+                <path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      ))}
+    </ProfileLayout>
   );
 };
 

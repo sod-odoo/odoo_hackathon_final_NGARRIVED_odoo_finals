@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTheme } from '../contexts/ThemeContext';
 import { mockAnalytics, getFacilityMetrics, getPeakHours, getCourtPerformance } from '../data/mockAnalytics';
+import FacilityLayout from '../components/facility/FacilityLayout';
 import './FacilityOwnerDashboard.css';
 
 const FacilityOwnerDashboard = () => {
@@ -36,24 +37,25 @@ const FacilityOwnerDashboard = () => {
   );
 
   return (
-    <div className={`facility-dashboard ${isDark ? 'dark' : 'light'}`}>
-      <div className="dashboard-header">
-        <div className="header-content">
-          <h1>Facility Dashboard</h1>
-          <p>Welcome back! Here's your facility's performance overview.</p>
+    <FacilityLayout>
+      <div className={`facility-dashboard ${isDark ? 'dark' : 'light'}`}>
+        <div className="dashboard-header">
+          <div className="header-content">
+            <h1>Facility Dashboard</h1>
+            <p>Welcome back! Here's your facility's performance overview.</p>
+          </div>
+          <div className="header-actions">
+            <select 
+              value={dateRange}
+              onChange={(e) => setDateRange(e.target.value)}
+              className="date-range-select"
+            >
+              <option value="week">Last 7 Days</option>
+              <option value="month">Last 30 Days</option>
+              <option value="year">Last 12 Months</option>
+            </select>
+          </div>
         </div>
-        <div className="header-actions">
-          <select 
-            value={dateRange}
-            onChange={(e) => setDateRange(e.target.value)}
-            className="date-range-select"
-          >
-            <option value="week">Last 7 Days</option>
-            <option value="month">Last 30 Days</option>
-            <option value="year">Last 12 Months</option>
-          </select>
-        </div>
-      </div>
 
       {/* KPI Section */}
       <div className="kpi-grid">
@@ -150,7 +152,8 @@ const FacilityOwnerDashboard = () => {
           ))}
         </div>
       </div>
-    </div>
+      </div>
+    </FacilityLayout>
   );
 };
 

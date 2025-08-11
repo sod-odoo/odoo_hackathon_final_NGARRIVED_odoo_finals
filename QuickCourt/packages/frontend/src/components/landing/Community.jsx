@@ -1,10 +1,10 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { useLandingTheme } from '../../contexts/LandingThemeContext';
+import { useTheme } from '../../contexts/ThemeContext';
 import useCounter from './useCounter';
 
 const Community = () => {
-  const { isDark } = useLandingTheme();
+  const { isDark } = useTheme();
 
   // Animation variants
   const containerVariants = {

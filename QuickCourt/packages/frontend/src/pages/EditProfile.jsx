@@ -1,20 +1,171 @@
-import React from 'react';
-import { useTheme } from '../contexts/ThemeContext';
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const EditProfile = () => {
-  const { isDark } = useTheme();
+  const navigate = useNavigate();
+  const [formData, setFormData] = useState({
+    fullName: '',
+    email: '',
+    oldPassword: '',
+    newPassword: ''
+  });
+  const [showOldPassword, setShowOldPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    // Handle form submission
+    console.log('Form submitted:', formData);
+    navigate('/profile');
+  };
+
+  const handleReset = () => {
+    setFormData({
+      fullName: '',
+      email: '',
+      oldPassword: '',
+      newPassword: ''
+    });
+  };
 
   return (
-    <div className={`page ${isDark ? 'dark' : 'light'}`}>
-      <div className="page-wrapper">
-        <div className="layout-content-container">
-          <h1>Edit Profile</h1>
-          <p>Update your profile information...</p>
-          <div className="card">
-            <p>This page will contain forms to edit user profile information.</p>
+    <div className="layout-content-container flex flex-col max-w-[960px] flex-1">
+      <div className="flex flex-wrap justify-between gap-3 p-4">
+        <p className="text-[#101817] tracking-light text-[32px] font-bold leading-tight min-w-72">
+          Edit Profile
+        </p>
+      </div>
+
+      <div className="flex p-4">
+        <div className="flex w-full flex-col gap-4 items-center">
+          <div className="flex gap-4 flex-col items-center">
+            <div
+              className="bg-center bg-no-repeat aspect-square bg-cover rounded-full min-h-32 w-32"
+              style={{
+                backgroundImage: `url("https://example.com/avatar.jpg")`
+              }}
+            />
+            <div className="flex flex-col items-center justify-center">
+              <p className="text-[#101817] text-[22px] font-bold leading-tight tracking-[-0.015em] text-center">
+                Sophia Clark
+              </p>
+              <p className="text-[#5c8a83] text-base font-normal leading-normal text-center">
+                Profile Completion: 75%
+              </p>
+            </div>
           </div>
         </div>
       </div>
+
+      <form onSubmit={handleSubmit}>
+        <div className="flex max-w-[480px] flex-wrap items-end gap-4 px-4 py-3">
+          <label className="flex flex-col min-w-40 flex-1">
+            <p className="text-[#101817] text-base font-medium leading-normal pb-2">
+              Full Name
+            </p>
+            <input
+              name="fullName"
+              value={formData.fullName}
+              onChange={handleInputChange}
+              className="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-[#101817] focus:outline-0 focus:ring-0 border border-[#d4e2e0] bg-[#f9fbfb] focus:border-[#d4e2e0] h-14 placeholder:text-[#5c8a83] p-[15px] text-base font-normal leading-normal"
+            />
+          </label>
+        </div>
+
+        <div className="flex max-w-[480px] flex-wrap items-end gap-4 px-4 py-3">
+          <label className="flex flex-col min-w-40 flex-1">
+            <p className="text-[#101817] text-base font-medium leading-normal pb-2">
+              Email
+            </p>
+            <input
+              type="email"
+              name="email"
+              value={formData.email}
+              onChange={handleInputChange}
+              className="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-[#101817] focus:outline-0 focus:ring-0 border border-[#d4e2e0] bg-[#f9fbfb] focus:border-[#d4e2e0] h-14 placeholder:text-[#5c8a83] p-[15px] text-base font-normal leading-normal"
+            />
+          </label>
+        </div>
+
+        <div className="flex max-w-[480px] flex-wrap items-end gap-4 px-4 py-3">
+          <label className="flex flex-col min-w-40 flex-1">
+            <p className="text-[#101817] text-base font-medium leading-normal pb-2">
+              Old Password
+            </p>
+            <div className="flex w-full flex-1 items-stretch rounded-lg">
+              <input
+                type={showOldPassword ? "text" : "password"}
+                name="oldPassword"
+                value={formData.oldPassword}
+                onChange={handleInputChange}
+                className="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-[#101817] focus:outline-0 focus:ring-0 border border-[#d4e2e0] bg-[#f9fbfb] focus:border-[#d4e2e0] h-14 placeholder:text-[#5c8a83] p-[15px] rounded-r-none border-r-0 pr-2 text-base font-normal leading-normal"
+              />
+              <button
+                type="button"
+                onClick={() => setShowOldPassword(!showOldPassword)}
+                className="text-[#5c8a83] flex border border-[#d4e2e0] bg-[#f9fbfb] items-center justify-center pr-[15px] rounded-r-lg border-l-0"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 256 256">
+                  <path d="M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.47,133.47,0,0,1,25,128,133.33,133.33,0,0,1,48.07,97.25C70.33,75.19,97.22,64,128,64s57.67,11.19,79.93,33.25A133.46,133.46,0,0,1,231.05,128C223.84,141.46,192.43,192,128,192Zm0-112a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z" />
+                </svg>
+              </button>
+            </div>
+          </label>
+        </div>
+
+        <div className="flex max-w-[480px] flex-wrap items-end gap-4 px-4 py-3">
+          <label className="flex flex-col min-w-40 flex-1">
+            <p className="text-[#101817] text-base font-medium leading-normal pb-2">
+              New Password
+            </p>
+            <div className="flex w-full flex-1 items-stretch rounded-lg">
+              <input
+                type={showNewPassword ? "text" : "password"}
+                name="newPassword"
+                value={formData.newPassword}
+                onChange={handleInputChange}
+                placeholder="Enter new password"
+                className="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-[#101817] focus:outline-0 focus:ring-0 border border-[#d4e2e0] bg-[#f9fbfb] focus:border-[#d4e2e0] h-14 placeholder:text-[#5c8a83] p-[15px] rounded-r-none border-r-0 pr-2 text-base font-normal leading-normal"
+              />
+              <button
+                type="button"
+                onClick={() => setShowNewPassword(!showNewPassword)}
+                className="text-[#5c8a83] flex border border-[#d4e2e0] bg-[#f9fbfb] items-center justify-center pr-[15px] rounded-r-lg border-l-0"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 256 256">
+                  <path d="M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.47,133.47,0,0,1,25,128,133.33,133.33,0,0,1,48.07,97.25C70.33,75.19,97.22,64,128,64s57.67,11.19,79.93,33.25A133.46,133.46,0,0,1,231.05,128C223.84,141.46,192.43,192,128,192Zm0-112a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z" />
+                </svg>
+              </button>
+            </div>
+          </label>
+        </div>
+
+        <div className="flex justify-stretch">
+          <div className="flex flex-1 gap-3 flex-wrap px-4 py-3 justify-end">
+            <button
+              type="button"
+              onClick={handleReset}
+              className="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-[#eaf1f0] text-[#101817] text-sm font-bold leading-normal tracking-[0.015em]"
+            >
+              <span className="truncate">Reset</span>
+            </button>
+            <button
+              type="submit"
+              className="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-[#67ccbd] text-[#101817] text-sm font-bold leading-normal tracking-[0.015em]"
+            >
+              <span className="truncate">Save</span>
+            </button>
+          </div>
+        </div>
+      </form>
     </div>
   );
 };
