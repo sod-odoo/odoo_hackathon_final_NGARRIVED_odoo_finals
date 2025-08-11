@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
+import { useAuth } from '../contexts/AuthContext';
 import PasswordStrengthIndicator from '../components/PasswordStrengthIndicator';
 import { validatePassword } from '../utils/passwordValidation';
 import './Auth.css';
@@ -8,12 +9,13 @@ import './Auth.css';
 const SignUp = () => {
   const { isDark } = useTheme();
   const navigate = useNavigate();
+  const { signup, error: authError, clearError } = useAuth();
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
     password: '',
     confirmPassword: '',
-    role: 'customer' // Default role
+    role: 'user' // Default role
   });
   const [errors, setErrors] = useState({});
   const [showPassword, setShowPassword] = useState(false);
@@ -21,9 +23,9 @@ const SignUp = () => {
   const [isLoading, setIsLoading] = useState(false);
   
   const roles = [
-    { id: 'customer', label: 'Customer', 
+    { id: 'user', label: 'Customer', 
       description: 'Book courts and manage your reservations' },
-    { id: 'facility-owner', label: 'Facility Owner', 
+    { id: 'facility_owner', label: 'Facility Owner', 
       description: 'List your courts and manage bookings' }
   ];
 
@@ -51,6 +53,11 @@ const SignUp = () => {
     }
   };
 
+  // Clear auth error when component mounts
+  useEffect(() => {
+    clearError();
+  }, [clearError]);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     
@@ -72,27 +79,22 @@ const SignUp = () => {
     
     setIsLoading(true);
     
-    // Simulate API call
-    setTimeout(() => {
+    try {
+      // Call the signup API
+      await signup({
+        full_name: formData.fullName,
+        email: formData.email,
+        password: formData.password,
+        role: formData.role
+      });
+      
+      // Redirect to verification page
+      navigate('/verification');
+    } catch (error) {
+      setErrors({ general: error.message || 'Signup failed. Please try again.' });
+    } finally {
       setIsLoading(false);
-      
-      // Store user role in localStorage for role-based access control
-      localStorage.setItem('userRole', formData.role);
-      localStorage.setItem('userEmail', formData.email);
-      localStorage.setItem('userFullName', formData.fullName);
-      
-      // Redirect based on role
-      if (formData.role === 'facility-owner') {
-        // Facility owners need to complete their profile first
-        navigate('/facility/setup');
-      } else if (formData.role === 'admin') {
-        // Admin users go to facility dashboard for now
-        navigate('/facility/dashboard');
-      } else {
-        // Regular customers go through email verification
-        navigate('/verification');
-      }
-    }, 1000);
+    }
   };
 
   const EyeIcon = () => (
@@ -121,12 +123,12 @@ const SignUp = () => {
                     className={`role-btn ${formData.role === role.id ? 'active' : ''}`}
                     onClick={() => setFormData(prev => ({ ...prev, role: role.id }))}
                   >
-                    {role.id === 'customer' && (
+                    {role.id === 'user' && (
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
                       </svg>
                     )}
-                    {role.id === 'facility-owner' && (
+                    {role.id === 'facility_owner' && (
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/>
                       </svg>
@@ -244,6 +246,13 @@ const SignUp = () => {
                 I agree to the <Link to="/terms" className="auth-link">Terms of Service</Link> and <Link to="/privacy" className="auth-link">Privacy Policy</Link>
               </label>
             </div>
+
+            {/* General error message */}
+            {(errors.general || authError) && (
+              <div className="error-message general-error">
+                {errors.general || authError}
+              </div>
+            )}
 
             <button 
               type="submit" 

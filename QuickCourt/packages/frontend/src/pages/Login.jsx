@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
+import { useAuth } from '../contexts/AuthContext';
 import PasswordStrengthIndicator from '../components/PasswordStrengthIndicator';
 import { validatePassword } from '../utils/passwordValidation';
 import './Auth.css';
@@ -8,21 +9,29 @@ import './Auth.css';
 const Login = () => {
   const { isDark } = useTheme();
   const navigate = useNavigate();
+  const location = useLocation();
+  const { login, error: authError, clearError } = useAuth();
+  
   const [formData, setFormData] = useState({
     email: '',
     password: '',
-    role: 'customer' // Default role
+    role: 'user' // Default role
   });
   
   const roles = [
-    { id: 'customer', label: 'Customer' },
-    { id: 'facility-owner', label: 'Facility Owner' },
+    { id: 'user', label: 'Customer' },
+    { id: 'facility_owner', label: 'Facility Owner' },
     { id: 'admin', label: 'Admin' }
   ];
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [demoLoading, setDemoLoading] = useState('');
   const [errors, setErrors] = useState({});
+
+  // Clear auth error when component mounts
+  useEffect(() => {
+    clearError();
+  }, [clearError]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -43,38 +52,39 @@ const Login = () => {
     // Clear previous errors
     setErrors({});
     
-    // Validate password strength for login (optional but good practice)
-    if (formData.password && !validatePassword(formData.password).isValid) {
-      setErrors({ password: 'Invalid password format' });
+    // Basic validation
+    if (!formData.email || !formData.password) {
+      setErrors({ general: 'Please fill in all required fields' });
       return;
     }
     
     setIsLoading(true);
     setDemoLoading(''); // Reset demo loading state
     
-    // Form data ready for submission
-    
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false);
-      
-      // Store user role in localStorage for role-based access control
-      localStorage.setItem('userRole', formData.role);
-      localStorage.setItem('userEmail', formData.email);
+    try {
+      // Call the login API
+      await login({
+        email: formData.email,
+        password: formData.password,
+        role: formData.role
+      });
       
       // Redirect based on role
       switch (formData.role) {
-        case 'facility-owner':
+        case 'facility_owner':
           navigate('/facility/dashboard');
           break;
         case 'admin':
-          // For now, redirect to facility dashboard as admin functionality is not yet implemented
-          navigate('/facility/dashboard');
+          navigate('/admin/dashboard');
           break;
         default:
           navigate('/dashboard');
       }
-    }, 1000);
+    } catch (error) {
+      setErrors({ general: error.message || 'Login failed. Please try again.' });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const EyeIcon = () => (
@@ -103,16 +113,16 @@ const Login = () => {
                     className={`role-btn ${formData.role === role.id ? 'active' : ''}`}
                     onClick={() => setFormData(prev => ({ ...prev, role: role.id }))}
                   >
-                    {role.id === 'customer' && (
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
-                      </svg>
-                    )}
-                    {role.id === 'facility-owner' && (
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/>
-                      </svg>
-                    )}
+                                         {role.id === 'user' && (
+                       <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                         <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                       </svg>
+                     )}
+                     {role.id === 'facility_owner' && (
+                       <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                         <path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/>
+                       </svg>
+                     )}
                     {role.id === 'admin' && (
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>
@@ -180,6 +190,13 @@ const Login = () => {
               </Link>
             </div>
 
+            {/* General error message */}
+            {(errors.general || authError) && (
+              <div className="error-message general-error">
+                {errors.general || authError}
+              </div>
+            )}
+
             <button 
               type="submit" 
               className={`btn btn-primary auth-submit ${isLoading ? 'loading' : ''}`}
@@ -222,8 +239,8 @@ const Login = () => {
                <div className="demo-account">
                  <h4>👤 Customer Account</h4>
                  <div className="demo-details">
-                   <p><strong>Email:</strong> customer@demo.com</p>
-                   <p><strong>Password:</strong> Demo123!</p>
+                   <p><strong>Email:</strong> user@quickcourt.com</p>
+                   <p><strong>Password:</strong> user123</p>
                    <p><strong>Role:</strong> <span className="role-badge customer">Customer</span></p>
                  </div>
                  <button 
@@ -233,9 +250,9 @@ const Login = () => {
                    onClick={() => {
                      setDemoLoading('customer');
                      setFormData({
-                       email: 'customer@demo.com',
-                       password: 'Demo123!',
-                       role: 'customer'
+                       email: 'user@quickcourt.com',
+                       password: 'user123',
+                       role: 'user'
                      });
                      // Auto-submit after a brief delay to ensure state is updated
                      setTimeout(() => {
@@ -250,8 +267,8 @@ const Login = () => {
                <div className="demo-account">
                  <h4>🏢 Facility Owner Account</h4>
                  <div className="demo-details">
-                   <p><strong>Email:</strong> facility@demo.com</p>
-                   <p><strong>Password:</strong> Facility123!</p>
+                   <p><strong>Email:</strong> owner@quickcourt.com</p>
+                   <p><strong>Password:</strong> owner123</p>
                    <p><strong>Role:</strong> <span className="role-badge facility">Facility Owner</span></p>
                  </div>
                  <button 
@@ -261,9 +278,9 @@ const Login = () => {
                    onClick={() => {
                      setDemoLoading('facility');
                      setFormData({
-                       email: 'facility@demo.com',
-                       password: 'Facility123!',
-                       role: 'facility-owner'
+                       email: 'owner@quickcourt.com',
+                       password: 'owner123',
+                       role: 'facility_owner'
                      });
                      // Auto-submit after a brief delay to ensure state is updated
                      setTimeout(() => {
@@ -278,8 +295,8 @@ const Login = () => {
                <div className="demo-account">
                  <h4>🛡️ Admin Account</h4>
                  <div className="demo-details">
-                   <p><strong>Email:</strong> admin@demo.com</p>
-                   <p><strong>Password:</strong> Admin123!</p>
+                   <p><strong>Email:</strong> admin@quickcourt.com</p>
+                   <p><strong>Password:</strong> admin123</p>
                    <p><strong>Role:</strong> <span className="role-badge admin">Admin</span></p>
                  </div>
                  <button 
@@ -289,8 +306,8 @@ const Login = () => {
                    onClick={() => {
                      setDemoLoading('admin');
                      setFormData({
-                       email: 'admin@demo.com',
-                       password: 'Admin123!',
+                       email: 'admin@quickcourt.com',
+                       password: 'admin123',
                        role: 'admin'
                      });
                      // Auto-submit after a brief delay to ensure state is updated

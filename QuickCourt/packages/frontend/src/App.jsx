@@ -1,8 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { ThemeProvider } from './contexts/ThemeContext';
+import { AuthProvider } from './contexts/AuthContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import ProtectedRoute, { 
+  UserRoute, 
+  FacilityOwnerRoute, 
+  AdminRoute, 
+  OwnerOrAdminRoute,
+  PublicRoute 
+} from './components/ProtectedRoute';
 
 // Import all page components
 import LandingPage from './pages/LandingPage';
@@ -316,27 +324,86 @@ const MainContent = () => {
     <Routes>
       {/* Public Routes */}
       <Route path="/" element={<LandingPage />} />
-      <Route path="/dashboard" element={<Home />} />
       <Route path="/discover" element={<Discover />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/signup" element={<SignUp />} />
       <Route path="/about" element={<AboutUs />} />
       
-      {/* Protected Routes */}
-      <Route path="/booking/:venueId?" element={<Booking />} />
-      <Route path="/booking-confirmation/:bookingId" element={<BookingConfirmation />} />
-      <Route path="/profile" element={<Profile />} />
-      <Route path="/profile/edit" element={<EditProfile />} />
-      <Route path="/venues" element={<Venues />} />
-      <Route path="/venue/:id" element={<VenueDetails />} />
+      {/* Auth Routes */}
+      <Route path="/login" element={
+        <PublicRoute redirectAuthenticated={true}>
+          <Login />
+        </PublicRoute>
+      } />
+      <Route path="/signup" element={
+        <PublicRoute redirectAuthenticated={true}>
+          <SignUp />
+        </PublicRoute>
+      } />
       <Route path="/verification" element={<Verification />} />
       
+      {/* Public Venue Routes */}
+      <Route path="/venues" element={<Venues />} />
+      <Route path="/venue/:id" element={<VenueDetails />} />
+      
+      {/* Protected User Routes */}
+      <Route path="/dashboard" element={
+        <UserRoute>
+          <Home />
+        </UserRoute>
+      } />
+      <Route path="/booking/:venueId?" element={
+        <UserRoute>
+          <Booking />
+        </UserRoute>
+      } />
+      <Route path="/booking-confirmation/:bookingId" element={
+        <UserRoute>
+          <BookingConfirmation />
+        </UserRoute>
+      } />
+      <Route path="/profile" element={
+        <UserRoute>
+          <Profile />
+        </UserRoute>
+      } />
+      <Route path="/profile/edit" element={
+        <UserRoute>
+          <EditProfile />
+        </UserRoute>
+      } />
+      
       {/* Facility Owner Routes */}
-      <Route path="/facility/dashboard" element={<FacilityOwnerDashboard />} />
-      <Route path="/facility/management" element={<FacilityManagement />} />
-      <Route path="/facility/bookings" element={<FacilityBookings />} />
-      <Route path="/facility/time-slots" element={<TimeSlotManagement />} />
-      <Route path="/facility/profile" element={<OwnerProfile />} />
+      <Route path="/facility/dashboard" element={
+        <FacilityOwnerRoute>
+          <FacilityOwnerDashboard />
+        </FacilityOwnerRoute>
+      } />
+      <Route path="/facility/management" element={
+        <FacilityOwnerRoute>
+          <FacilityManagement />
+        </FacilityOwnerRoute>
+      } />
+      <Route path="/facility/bookings" element={
+        <FacilityOwnerRoute>
+          <FacilityBookings />
+        </FacilityOwnerRoute>
+      } />
+      <Route path="/facility/time-slots" element={
+        <FacilityOwnerRoute>
+          <TimeSlotManagement />
+        </FacilityOwnerRoute>
+      } />
+      <Route path="/facility/profile" element={
+        <FacilityOwnerRoute>
+          <OwnerProfile />
+        </FacilityOwnerRoute>
+      } />
+      
+      {/* Admin Routes */}
+      <Route path="/admin/dashboard" element={
+        <AdminRoute>
+          <FacilityOwnerDashboard />
+        </AdminRoute>
+      } />
       
       {/* Catch-all route for 404 */}
       <Route path="*" element={<Home />} />
@@ -353,16 +420,18 @@ function App() {
 
   return (
     <ThemeProvider>
-      <Router>
-        <ErrorBoundary>
-          <div className="App">
-            <ConditionalLayout />
-            <main className="main-content">
-              <MainContent />
-            </main>
-          </div>
-        </ErrorBoundary>
-      </Router>
+      <AuthProvider>
+        <Router>
+          <ErrorBoundary>
+            <div className="App">
+              <ConditionalLayout />
+              <main className="main-content">
+                <MainContent />
+              </main>
+            </div>
+          </ErrorBoundary>
+        </Router>
+      </AuthProvider>
     </ThemeProvider>
   );
 }
