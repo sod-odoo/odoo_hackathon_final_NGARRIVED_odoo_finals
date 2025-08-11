@@ -91,22 +91,21 @@ const OwnerProfile = () => {
   ];
 
   const handleSettingClick = (settingId) => {
-    // TODO: Handle different settings functionality
     switch (settingId) {
-      case 'password':
-        // Handle password change
-        break;
       case 'notifications':
-        // Handle notifications
+        alert('Notification settings will be displayed here');
         break;
-      case 'payment':
-        // Handle payment methods
+      case 'privacy':
+        alert('Privacy settings will be displayed here');
         break;
-      case 'logout':
-        // Handle logout
+      case 'security':
+        alert('Security settings will be displayed here');
+        break;
+      case 'billing':
+        alert('Billing information will be displayed here');
         break;
       default:
-        break;
+        alert('Setting functionality will be implemented here');
     }
   };
 

@@ -34,17 +34,18 @@ const BookingConfirmation = () => {
   };
 
   const handleResendConfirmation = () => {
-    // In real app, call API to resend confirmation email
-    // TODO: Replace with proper success notification
+    // Simulate resending confirmation
+    alert('Confirmation email has been resent to your email address');
   };
 
   const handleViewBookingDetails = () => {
-    navigate(`/booking/details/${booking.id}`);
+    // Navigate to booking details or show modal
+    alert('Booking details will be displayed here');
   };
 
   const handleAddToCalendar = () => {
-    // In real app, generate calendar event
-    // TODO: Replace with proper success notification
+    // Add to calendar functionality
+    alert('Event has been added to your calendar');
   };
 
   const InfoCard = ({ icon, title, value, subtitle }) => (

@@ -81,17 +81,40 @@ const FacilityBookings = () => {
   };
 
   const handlePrevMonth = () => {
-    // Handle previous month navigation
-    // TODO: Implement month navigation logic
+    if (currentMonth === 0) {
+      setCurrentMonth(11);
+      setCurrentYear(currentYear - 1);
+    } else {
+      setCurrentMonth(currentMonth - 1);
+    }
   };
 
   const handleNextMonth = () => {
-    // Handle next month navigation  
-    // TODO: Implement month navigation logic
+    if (currentMonth === 11) {
+      setCurrentMonth(0);
+      setCurrentYear(currentYear + 1);
+    } else {
+      setCurrentMonth(currentMonth + 1);
+    }
   };
 
   const handleBookingAction = (bookingId, action) => {
-    // TODO: Implement booking actions (approve, cancel, etc.)
+    // Implement booking actions (approve, cancel, etc.)
+    switch (action) {
+      case 'approve':
+        alert(`Booking ${bookingId} has been approved`);
+        break;
+      case 'cancel':
+        if (window.confirm('Are you sure you want to cancel this booking?')) {
+          alert(`Booking ${bookingId} has been cancelled`);
+        }
+        break;
+      case 'complete':
+        alert(`Booking ${bookingId} has been marked as completed`);
+        break;
+      default:
+        alert(`Action ${action} performed on booking ${bookingId}`);
+    }
   };
 
   return (

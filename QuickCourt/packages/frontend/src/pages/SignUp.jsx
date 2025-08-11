@@ -15,17 +15,18 @@ const SignUp = () => {
     confirmPassword: '',
     role: 'customer' // Default role
   });
-
+  const [errors, setErrors] = useState({});
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  
   const roles = [
     { id: 'customer', label: 'Customer', 
       description: 'Book courts and manage your reservations' },
     { id: 'facility-owner', label: 'Facility Owner', 
       description: 'List your courts and manage bookings' }
   ];
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  
+
   // Check if form is ready to submit
   const isFormValid = () => {
     const passwordValidation = validatePassword(formData.password);
@@ -43,21 +44,29 @@ const SignUp = () => {
       ...prev,
       [name]: value
     }));
+    
+    // Clear errors when user starts typing
+    if (errors[name]) {
+      setErrors(prev => ({ ...prev, [name]: '' }));
+    }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     
+    // Clear previous errors
+    setErrors({});
+    
     // Validate password strength
     const passwordValidation = validatePassword(formData.password);
     if (!passwordValidation.isValid) {
-      // TODO: Replace with proper error handling/toast notification
+      setErrors({ password: 'Password does not meet requirements' });
       return;
     }
     
     // Validate passwords match
     if (formData.password !== formData.confirmPassword) {
-      // TODO: Replace with proper error handling/toast notification
+      setErrors({ confirmPassword: 'Passwords do not match' });
       return;
     }
     
@@ -145,6 +154,7 @@ const SignUp = () => {
                 className="form-input"
                 required
               />
+              {errors.fullName && <div className="error-message">{errors.fullName}</div>}
             </div>
 
             <div className="form-group">
@@ -161,6 +171,7 @@ const SignUp = () => {
                 className="form-input"
                 required
               />
+              {errors.email && <div className="error-message">{errors.email}</div>}
             </div>
 
             <div className="form-group">
@@ -188,6 +199,7 @@ const SignUp = () => {
                 </button>
               </div>
               <PasswordStrengthIndicator password={formData.password} />
+              {errors.password && <div className="error-message">{errors.password}</div>}
             </div>
 
             <div className="form-group">
@@ -214,6 +226,7 @@ const SignUp = () => {
                   <EyeIcon />
                 </button>
               </div>
+              {errors.confirmPassword && <div className="error-message">{errors.confirmPassword}</div>}
               {formData.confirmPassword && formData.password !== formData.confirmPassword && (
                 <div className="error-message">Passwords do not match</div>
               )}
