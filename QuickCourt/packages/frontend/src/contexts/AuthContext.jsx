@@ -165,6 +165,31 @@ export const AuthProvider = ({ children }) => {
   // Check if user is regular user
   const isUser = () => hasRole('user');
 
+  // Google OAuth login function
+  const loginWithGoogle = async (code, state, role = 'user') => {
+    try {
+      setError(null);
+      setLoading(true);
+      
+      const response = await authAPI.googleOAuthCallback(code, state, role);
+      
+      // Store token and user data
+      apiUtils.setAuthToken(response.access_token);
+      localStorage.setItem('userRole', response.user.role);
+      localStorage.setItem('userEmail', response.user.email);
+      localStorage.setItem('userFullName', response.user.full_name);
+      
+      setUser(response.user);
+      
+      return response;
+    } catch (error) {
+      setError(error.message);
+      throw error;
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // Context value
   const value = {
     user,
@@ -177,6 +202,7 @@ export const AuthProvider = ({ children }) => {
     resendOTP,
     logout,
     updateProfile,
+    loginWithGoogle,
     hasRole,
     isAdmin,
     isFacilityOwner,

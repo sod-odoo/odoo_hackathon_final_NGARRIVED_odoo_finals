@@ -9,6 +9,8 @@ from app.services.auth_service import (
     authenticate_user, create_user, verify_user_otp, create_access_token,
     ACCESS_TOKEN_EXPIRE_MINUTES
 )
+from app.services.google_oauth_service import GoogleOAuthService
+from app.config.oauth import get_google_auth_url, is_google_oauth_configured
 from app.models.models import User
 
 router = APIRouter()
@@ -44,6 +46,48 @@ async def login(
     )
     
     return {"access_token": access_token, "token_type": "bearer"}
+
+@router.get("/google/auth-url")
+async def get_google_auth_url_endpoint():
+    """Get Google OAuth authorization URL"""
+    if not is_google_oauth_configured():
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Google OAuth not configured"
+        )
+    
+    oauth_service = GoogleOAuthService()
+    state = oauth_service.generate_state()
+    
+    auth_url = get_google_auth_url(state)
+    return {
+        "auth_url": auth_url,
+        "state": state
+    }
+
+@router.get("/google/callback")
+async def google_oauth_callback(
+    code: str,
+    state: str,
+    role: str = "user",  # Default role for OAuth users
+    db: Session = Depends(get_db)
+):
+    """Handle Google OAuth callback"""
+    if not is_google_oauth_configured():
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Google OAuth not configured"
+        )
+    
+    try:
+        oauth_service = GoogleOAuthService()
+        result = await oauth_service.complete_oauth_flow(db, code, role)
+        return result
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(e)
+        )
 
 @router.post("/signup", response_model=UserResponse)
 async def signup(

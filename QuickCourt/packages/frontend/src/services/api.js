@@ -99,6 +99,21 @@ export const authAPI = {
     });
   },
   
+  // Google OAuth
+  getGoogleAuthUrl: async () => {
+    return apiRequest('/auth/google/auth-url', {
+      method: 'GET',
+    });
+  },
+  
+  // Google OAuth callback
+  googleOAuthCallback: async (code, state, role = 'user') => {
+    const params = new URLSearchParams({ code, state, role });
+    return apiRequest(`/auth/google/callback?${params.toString()}`, {
+      method: 'GET',
+    });
+  },
+  
   // Get current user profile
   getCurrentUser: async () => {
     return apiRequest('/users/me');

@@ -31,6 +31,7 @@ import FacilityOwnerDashboard from './pages/FacilityOwnerDashboard';
 import FacilityManagement from './pages/FacilityManagement';
 import FacilityBookings from './pages/FacilityBookings';
 import OwnerProfile from './pages/OwnerProfile';
+import GoogleOAuthCallback from './components/GoogleOAuthCallback';
 
 // Import global styles
 import './styles/global.css';
@@ -339,6 +340,9 @@ const MainContent = () => {
         </PublicRoute>
       } />
       <Route path="/verification" element={<Verification />} />
+      
+      {/* Google OAuth Callback Route */}
+      <Route path="/auth/google/callback" element={<GoogleOAuthCallback />} />
       
       {/* Public Venue Routes */}
       <Route path="/venues" element={<Venues />} />
