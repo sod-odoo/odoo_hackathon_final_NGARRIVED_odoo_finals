@@ -91,8 +91,7 @@ const OwnerProfile = () => {
   ];
 
   const handleSettingClick = (settingId) => {
-    console.log('Setting clicked:', settingId);
-    // Handle different settings
+    // TODO: Handle different settings functionality
     switch (settingId) {
       case 'password':
         // Handle password change

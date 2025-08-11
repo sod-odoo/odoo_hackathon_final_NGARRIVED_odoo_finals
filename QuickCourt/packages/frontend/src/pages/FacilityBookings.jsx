@@ -82,17 +82,16 @@ const FacilityBookings = () => {
 
   const handlePrevMonth = () => {
     // Handle previous month navigation
-    console.log('Previous month');
+    // TODO: Implement month navigation logic
   };
 
   const handleNextMonth = () => {
     // Handle next month navigation  
-    console.log('Next month');
+    // TODO: Implement month navigation logic
   };
 
   const handleBookingAction = (bookingId, action) => {
-    console.log(`${action} booking:`, bookingId);
-    // Handle booking actions (approve, cancel, etc.)
+    // TODO: Implement booking actions (approve, cancel, etc.)
   };
 
   return (

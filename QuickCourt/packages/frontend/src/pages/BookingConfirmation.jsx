@@ -35,7 +35,7 @@ const BookingConfirmation = () => {
 
   const handleResendConfirmation = () => {
     // In real app, call API to resend confirmation email
-    alert('Confirmation email has been resent!');
+    // TODO: Replace with proper success notification
   };
 
   const handleViewBookingDetails = () => {
@@ -44,7 +44,7 @@ const BookingConfirmation = () => {
 
   const handleAddToCalendar = () => {
     // In real app, generate calendar event
-    alert('Added to calendar!');
+    // TODO: Replace with proper success notification
   };
 
   const InfoCard = ({ icon, title, value, subtitle }) => (

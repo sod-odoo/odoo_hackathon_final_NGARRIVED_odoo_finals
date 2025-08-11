@@ -42,7 +42,7 @@ const FacilityManagement = () => {
 
   const handleImageUpload = (e) => {
     // Would handle image upload here
-    console.log('Image upload:', e.target.files);
+    // TODO: Implement image upload functionality
   };
 
   const renderDetailsTab = () => (
@@ -374,8 +374,7 @@ const FacilityManagement = () => {
                         className="action-link delete-link"
                         onClick={() => {
                           if (window.confirm('Are you sure you want to delete this court?')) {
-                            // Handle delete
-                            console.log('Delete court:', court.id);
+                            // TODO: Implement court deletion functionality
                           }
                         }}
                       >
