@@ -1,4 +1,5 @@
 from pydantic import BaseModel, EmailStr, ConfigDict
+from datetime import datetime
 
 # Schema for creating a new user (input)
 class UserCreate(BaseModel):
@@ -7,7 +8,7 @@ class UserCreate(BaseModel):
     password: str
 
 # Schema for reading a user (output, password excluded)
-# This is the 'User' class the error is looking for.
+
 class User(BaseModel):
     id: int
     full_name: str
@@ -20,3 +21,38 @@ class User(BaseModel):
 class TokenRequest(BaseModel):
     email: EmailStr
     password: str
+
+   
+class Court(BaseModel):
+    id: int
+    name: str
+    sport_type: str
+    price_per_hour: float
+
+    model_config = ConfigDict(from_attributes=True)
+
+class Facility(BaseModel):
+    id: int
+    name: str
+    address: str
+    
+    model_config = ConfigDict(from_attributes=True)
+
+
+class Booking(BaseModel):
+    id: int
+    user_id: int
+    court_id: int
+    start_time: datetime
+    end_time: datetime
+    price_total: float
+    status: str
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class BookingCreate(BaseModel):
+    user_id: int
+    court_id: int
+    start_time: datetime
+    end_time: datetime
