@@ -39,6 +39,30 @@ class Facility(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class FacilityCreate(BaseModel):
+    name: str
+    address: str
+    owner_id: int | None = None
+
+
+class FacilityUpdate(BaseModel):
+    name: str | None = None
+    address: str | None = None
+
+
+class CourtCreate(BaseModel):
+    facility_id: int
+    name: str
+    sport_type: str
+    price_per_hour: float
+
+
+class CourtUpdate(BaseModel):
+    name: str | None = None
+    sport_type: str | None = None
+    price_per_hour: float | None = None
+
+
 class Booking(BaseModel):
     id: int
     user_id: int
