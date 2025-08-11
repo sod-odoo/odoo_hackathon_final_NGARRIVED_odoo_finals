@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import FacilityLayout from '../components/facility/FacilityLayout';
 
 const FacilityManagement = () => {
   const navigate = useNavigate();
@@ -64,7 +65,7 @@ const FacilityManagement = () => {
   };
 
   return (
-    <div className="px-40 flex flex-1 justify-center py-5">
+    <FacilityLayout>
       <div className="layout-content-container flex flex-col max-w-[960px] flex-1">
         <div className="flex flex-wrap justify-between gap-3 p-4">
           <p className="text-[#101817] tracking-light text-[32px] font-bold leading-tight min-w-72">
@@ -176,7 +177,7 @@ const FacilityManagement = () => {
           </div>
         </div>
       </div>
-    </div>
+    </FacilityLayout>
   );
 };
 

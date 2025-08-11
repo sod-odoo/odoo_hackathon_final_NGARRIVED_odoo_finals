@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import FacilityLayout from '../facility/FacilityLayout';
 
 const ProfileLayout = ({ 
   user,
@@ -10,8 +11,9 @@ const ProfileLayout = ({
   const navigate = useNavigate();
 
   return (
-    <div className="flex flex-1 justify-center py-5 px-6 gap-1">
-      <div className="layout-content-container flex flex-col w-80">
+    <FacilityLayout>
+      <div className="flex flex-1 justify-center gap-1">
+        <div className="layout-content-container flex flex-col w-80">
         <div className="flex p-4">
           <div className="flex w-full flex-col gap-4 items-center">
             <div className="flex gap-4 flex-col items-center">
@@ -66,7 +68,8 @@ const ProfileLayout = ({
       <div className="layout-content-container flex flex-col max-w-[960px] flex-1">
         {children}
       </div>
-    </div>
+      </div>
+    </FacilityLayout>
   );
 };
 
