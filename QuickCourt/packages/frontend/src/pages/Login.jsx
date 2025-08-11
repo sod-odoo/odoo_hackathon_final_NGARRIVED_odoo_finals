@@ -22,6 +22,7 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [demoLoading, setDemoLoading] = useState('');
+  const [errors, setErrors] = useState({});
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -29,14 +30,22 @@ const Login = () => {
       ...prev,
       [name]: value
     }));
+    
+    // Clear errors when user starts typing
+    if (errors[name]) {
+      setErrors(prev => ({ ...prev, [name]: '' }));
+    }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     
+    // Clear previous errors
+    setErrors({});
+    
     // Validate password strength for login (optional but good practice)
     if (formData.password && !validatePassword(formData.password).isValid) {
-      // TODO: Replace with proper error handling/toast notification
+      setErrors({ password: 'Invalid password format' });
       return;
     }
     
@@ -129,6 +138,7 @@ const Login = () => {
                 className="form-input"
                 required
               />
+              {errors.email && <p className="error-message">{errors.email}</p>}
             </div>
 
             <div className="form-group">
@@ -156,6 +166,7 @@ const Login = () => {
                 </button>
               </div>
               <PasswordStrengthIndicator password={formData.password} showRequirements={false} />
+              {errors.password && <p className="error-message">{errors.password}</p>}
             </div>
 
             <div className="form-options">
@@ -228,8 +239,7 @@ const Login = () => {
                      });
                      // Auto-submit after a brief delay to ensure state is updated
                      setTimeout(() => {
-                       const form = document.querySelector('.auth-form');
-                       if (form) form.requestSubmit();
+                       handleSubmit(new Event('submit'));
                      }, 100);
                    }}
                  >
@@ -257,8 +267,7 @@ const Login = () => {
                      });
                      // Auto-submit after a brief delay to ensure state is updated
                      setTimeout(() => {
-                       const form = document.querySelector('.auth-form');
-                       if (form) form.requestSubmit();
+                       handleSubmit(new Event('submit'));
                      }, 100);
                    }}
                  >
@@ -286,8 +295,7 @@ const Login = () => {
                      });
                      // Auto-submit after a brief delay to ensure state is updated
                      setTimeout(() => {
-                       const form = document.querySelector('.auth-form');
-                       if (form) form.requestSubmit();
+                       handleSubmit(new Event('submit'));
                      }, 100);
                    }}
                  >

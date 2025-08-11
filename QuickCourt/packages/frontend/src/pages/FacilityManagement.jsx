@@ -36,13 +36,55 @@ const FacilityManagement = () => {
 
   const handleCourtSubmit = (e) => {
     e.preventDefault();
-    // Would handle court creation/update here
+    // Add new court to the list
+    const newCourt = {
+      id: Date.now(),
+      name: courtForm.name,
+      sport: courtForm.sport,
+      pricePerHour: parseFloat(courtForm.pricePerHour),
+      operatingHours: courtForm.operatingHours
+    };
+    
+    setFacilityForm(prev => ({
+      ...prev,
+      courts: [...(prev.courts || []), newCourt]
+    }));
+    
+    // Reset form
+    setCourtForm({
+      name: '',
+      sport: '',
+      pricePerHour: 0,
+      operatingHours: ''
+    });
+    
+    // Close modal
     setSelectedCourt(null);
   };
 
   const handleImageUpload = (e) => {
-    // Would handle image upload here
-    // TODO: Implement image upload functionality
+    const file = e.target.files[0];
+    if (file) {
+      // Create a preview URL for the image
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        setFacilityForm(prev => ({
+          ...prev,
+          images: [...(prev.images || []), event.target.result]
+        }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleDeleteCourt = (courtId) => {
+    if (window.confirm('Are you sure you want to delete this court?')) {
+      setFacilityForm(prev => ({
+        ...prev,
+        courts: prev.courts.filter(court => court.id !== courtId)
+      }));
+      alert('Court deleted successfully');
+    }
   };
 
   const renderDetailsTab = () => (
@@ -372,11 +414,7 @@ const FacilityManagement = () => {
                       {' | '}
                       <button 
                         className="action-link delete-link"
-                        onClick={() => {
-                          if (window.confirm('Are you sure you want to delete this court?')) {
-                            // TODO: Implement court deletion functionality
-                          }
-                        }}
+                        onClick={() => handleDeleteCourt(court.id)}
                       >
                         Delete
                       </button>
@@ -429,6 +467,16 @@ const FacilityManagement = () => {
                     onChange={(e) => setCourtForm({...courtForm, pricePerHour: parseFloat(e.target.value)})}
                     min="0"
                     step="0.01"
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label>Operating Hours</label>
+                  <input
+                    type="text"
+                    value={courtForm.operatingHours}
+                    onChange={(e) => setCourtForm({...courtForm, operatingHours: e.target.value})}
                     required
                   />
                 </div>
