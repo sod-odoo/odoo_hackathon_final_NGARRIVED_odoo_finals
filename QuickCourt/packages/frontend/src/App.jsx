@@ -183,30 +183,7 @@ function App() {
         <div className="App">
           <ConditionalLayout />
           <main className="main-content">
-            <Routes>
-              {/* Public Routes */}
-              <Route path="/" element={<LandingPage />} />
-              <Route path="/dashboard" element={<Home />} />
-              <Route path="/discover" element={<Discover />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/signup" element={<SignUp />} />
-              <Route path="/about" element={<AboutUs />} />
-              
-              {/* Protected Routes */}
-              <Route path="/booking/:venueId?" element={<Booking />} />
-              <Route path="/profile" element={<Profile />} />
-              <Route path="/profile/edit" element={<EditProfile />} />
-              <Route path="/venues" element={<Venues />} />
-              <Route path="/venue/:id" element={<VenueDetails />} />
-              <Route path="/verification" element={<Verification />} />
-              
-              {/* Facility Owner Routes */}
-              <Route path="/facility/dashboard" element={<FacilityOwnerDashboard />} />
-              <Route path="/facility/management" element={<FacilityManagement />} />
-              
-              {/* Catch-all route for 404 */}
-              <Route path="*" element={<Home />} />
-            </Routes>
+            <AnimatedRoutes />
           </main>
         </div>
       </Router>
