@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTheme } from '../contexts/ThemeContext';
 import { mockVenues } from '../data/mockVenues';
+import { getMaintenanceSchedule } from '../data/mockAnalytics';
 import './FacilityManagement.css';
 
 const FacilityManagement = () => {
@@ -268,95 +269,190 @@ const FacilityManagement = () => {
     </div>
   );
 
-  const renderCourtsTab = () => (
-    <div className="courts-management">
-      <div className="courts-header">
-        <h2>Court Management</h2>
-        <button 
-          className="add-btn"
-          onClick={() => setSelectedCourt({})}
-        >
-          Add New Court
-        </button>
-      </div>
+  // State for courts management
+  const [searchTerm, setSearchTerm] = useState('');
+  const [sportFilter, setSportFilter] = useState('');
+  const [hoursFilter, setHoursFilter] = useState('');
 
-      {selectedCourt ? (
-        <form onSubmit={handleCourtSubmit} className="court-form">
-          <div className="form-group">
-            <label>Court Name</label>
+  const renderCourtsTab = () => {
+    // Sample courts data
+    const courts = [
+      { id: 1, name: 'Court 1', sport: 'Tennis', pricePerHour: 20, operatingHours: '8 AM - 10 PM' },
+      { id: 2, name: 'Court 2', sport: 'Basketball', pricePerHour: 25, operatingHours: '9 AM - 11 PM' },
+      { id: 3, name: 'Court 3', sport: 'Badminton', pricePerHour: 15, operatingHours: '7 AM - 9 PM' },
+      { id: 4, name: 'Court 4', sport: 'Volleyball', pricePerHour: 20, operatingHours: '10 AM - 10 PM' },
+      { id: 5, name: 'Court 5', sport: 'Squash', pricePerHour: 18, operatingHours: '8 AM - 10 PM' }
+    ];
+
+    const filteredCourts = courts.filter(court => {
+      const matchesSearch = court.name.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSport = !sportFilter || court.sport === sportFilter;
+      return matchesSearch && matchesSport;
+    });
+
+    return (
+      <div className="courts-management">
+        <div className="courts-header">
+          <h2>Manage Courts</h2>
+          <button 
+            className="add-btn"
+            onClick={() => setSelectedCourt({})}
+          >
+            Add Court
+          </button>
+        </div>
+
+        {/* Search and Filters */}
+        <div className="search-filters">
+          <div className="search-container">
+            <div className="search-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+                <path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z" />
+              </svg>
+            </div>
             <input
               type="text"
-              value={courtForm.name}
-              onChange={(e) => setCourtForm({...courtForm, name: e.target.value})}
+              placeholder="Search courts"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="search-input"
             />
           </div>
 
-          <div className="form-group">
-            <label>Sport Type</label>
-            <select
-              value={courtForm.sport}
-              onChange={(e) => setCourtForm({...courtForm, sport: e.target.value})}
-            >
-              <option value="">Select Sport</option>
-              {facility.sports.map((sport, index) => (
-                <option key={index} value={sport}>{sport}</option>
-              ))}
-            </select>
-          </div>
-
-          <div className="form-group">
-            <label>Price per Hour ($)</label>
-            <input
-              type="number"
-              value={courtForm.pricePerHour}
-              onChange={(e) => setCourtForm({...courtForm, pricePerHour: parseFloat(e.target.value)})}
-              min="0"
-              step="0.01"
-            />
-          </div>
-
-          <div className="form-actions">
-            <button type="submit" className="btn-primary">
-              {selectedCourt.id ? 'Update Court' : 'Add Court'}
-            </button>
-            <button 
-              type="button" 
-              className="btn-secondary"
-              onClick={() => setSelectedCourt(null)}
-            >
-              Cancel
-            </button>
-          </div>
-        </form>
-      ) : (
-        <div className="courts-grid">
-          {facility.courts.map(court => (
-            <div key={court.id} className="court-card">
-              <div className="court-info">
-                <h3>{court.name}</h3>
-                <p>{court.sport}</p>
-                <p className="price">${court.pricePerHour}/hr</p>
-              </div>
-              <div className="court-actions">
-                <button 
-                  className="edit-btn"
-                  onClick={() => {
-                    setCourtForm(court);
-                    setSelectedCourt(court);
-                  }}
-                >
-                  Edit
-                </button>
-                <button className="delete-btn">
-                  Delete
-                </button>
-              </div>
+          <div className="filter-buttons">
+            <div className="filter-dropdown">
+              <button className="filter-btn">
+                Sport Type
+                <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" fill="currentColor" viewBox="0 0 256 256">
+                  <path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z" />
+                </svg>
+              </button>
             </div>
-          ))}
+            <div className="filter-dropdown">
+              <button className="filter-btn">
+                Operating Hours
+                <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" fill="currentColor" viewBox="0 0 256 256">
+                  <path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z" />
+                </svg>
+              </button>
+            </div>
+          </div>
         </div>
-      )}
-    </div>
-  );
+
+        {/* Courts Table */}
+        <div className="courts-table-container">
+          <div className="courts-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Court Name</th>
+                  <th>Sport Type</th>
+                  <th>Price per Hour</th>
+                  <th>Operating Hours</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredCourts.map(court => (
+                  <tr key={court.id}>
+                    <td className="court-name">{court.name}</td>
+                    <td className="sport-type">{court.sport}</td>
+                    <td className="price">${court.pricePerHour}</td>
+                    <td className="hours">{court.operatingHours}</td>
+                    <td className="actions">
+                      <button 
+                        className="action-link edit-link"
+                        onClick={() => {
+                          setCourtForm(court);
+                          setSelectedCourt(court);
+                        }}
+                      >
+                        Edit
+                      </button>
+                      {' | '}
+                      <button 
+                        className="action-link delete-link"
+                        onClick={() => {
+                          if (window.confirm('Are you sure you want to delete this court?')) {
+                            // Handle delete
+                            console.log('Delete court:', court.id);
+                          }
+                        }}
+                      >
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Add/Edit Court Form Modal */}
+        {selectedCourt && (
+          <div className="court-form-modal">
+            <div className="modal-overlay" onClick={() => setSelectedCourt(null)}></div>
+            <div className="modal-content">
+              <h3>{selectedCourt.id ? 'Edit Court' : 'Add New Court'}</h3>
+              <form onSubmit={handleCourtSubmit} className="court-form">
+                <div className="form-group">
+                  <label>Court Name</label>
+                  <input
+                    type="text"
+                    value={courtForm.name}
+                    onChange={(e) => setCourtForm({...courtForm, name: e.target.value})}
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label>Sport Type</label>
+                  <select
+                    value={courtForm.sport}
+                    onChange={(e) => setCourtForm({...courtForm, sport: e.target.value})}
+                    required
+                  >
+                    <option value="">Select Sport</option>
+                    <option value="Tennis">Tennis</option>
+                    <option value="Basketball">Basketball</option>
+                    <option value="Badminton">Badminton</option>
+                    <option value="Volleyball">Volleyball</option>
+                    <option value="Squash">Squash</option>
+                  </select>
+                </div>
+
+                <div className="form-group">
+                  <label>Price per Hour ($)</label>
+                  <input
+                    type="number"
+                    value={courtForm.pricePerHour}
+                    onChange={(e) => setCourtForm({...courtForm, pricePerHour: parseFloat(e.target.value)})}
+                    min="0"
+                    step="0.01"
+                    required
+                  />
+                </div>
+
+                <div className="form-actions">
+                  <button type="submit" className="btn-primary">
+                    {selectedCourt.id ? 'Update Court' : 'Add Court'}
+                  </button>
+                  <button 
+                    type="button" 
+                    className="btn-secondary"
+                    onClick={() => setSelectedCourt(null)}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
 
   const renderAvailabilityTab = () => (
     <div className="availability-management">
@@ -397,7 +493,7 @@ const FacilityManagement = () => {
           </button>
           
           <div className="blocks-list">
-            {mockAnalytics.maintenanceSchedule.map(schedule => (
+            {getMaintenanceSchedule().map(schedule => (
               <div key={schedule.id} className="block-item">
                 <div className="block-info">
                   <h4>{schedule.court}</h4>

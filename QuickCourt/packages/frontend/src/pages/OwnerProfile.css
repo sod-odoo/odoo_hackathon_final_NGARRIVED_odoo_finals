@@ -1,0 +1,419 @@
+/* Owner Profile Styles */
+.owner-profile {
+  padding: 40px 160px;
+  min-height: 100vh;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.profile-container {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+/* Profile Header */
+.profile-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 32px 16px;
+}
+
+.profile-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.profile-avatar {
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  overflow: hidden;
+  background-color: #f3f4f6;
+}
+
+.avatar-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.profile-name {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0;
+  text-align: center;
+}
+
+.light .profile-name {
+  color: #121616;
+}
+
+.dark .profile-name {
+  color: white;
+}
+
+.profile-role,
+.profile-joined {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.4;
+  margin: 0;
+  text-align: center;
+}
+
+.light .profile-role,
+.light .profile-joined {
+  color: #6a817e;
+}
+
+.dark .profile-role,
+.dark .profile-joined {
+  color: #9dbeb9;
+}
+
+.edit-profile-btn {
+  min-width: 84px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: none;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  width: 100%;
+  max-width: 480px;
+  transition: all 0.2s ease;
+}
+
+.light .edit-profile-btn {
+  background-color: #f1f4f3;
+  color: #121616;
+}
+
+.dark .edit-profile-btn {
+  background-color: #2b403d;
+  color: white;
+}
+
+.edit-profile-btn:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+/* Profile Sections */
+.profile-section {
+  margin-bottom: 32px;
+}
+
+.section-title {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0 0 16px 0;
+  padding: 16px 0 12px;
+}
+
+.light .section-title {
+  color: #121616;
+}
+
+.dark .section-title {
+  color: white;
+}
+
+.about-text {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.6;
+  margin: 0;
+  padding: 12px 16px 12px 0;
+}
+
+.light .about-text {
+  color: #121616;
+}
+
+.dark .about-text {
+  color: white;
+}
+
+/* Contact Information */
+.contact-grid {
+  display: grid;
+  grid-template-columns: 20% 1fr;
+  gap: 0 24px;
+}
+
+.contact-item {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: span 2;
+  border-top: 1px solid;
+  padding: 20px 0;
+}
+
+.light .contact-item {
+  border-color: #dde3e3;
+}
+
+.dark .contact-item {
+  border-color: #3d5c57;
+}
+
+.contact-label {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.light .contact-label {
+  color: #6a817e;
+}
+
+.dark .contact-label {
+  color: #9dbeb9;
+}
+
+.contact-value {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.light .contact-value {
+  color: #121616;
+}
+
+.dark .contact-value {
+  color: white;
+}
+
+/* Account Settings */
+.settings-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.setting-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  min-height: 56px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.light .setting-item {
+  background-color: #fafbfb;
+}
+
+.dark .setting-item {
+  background-color: #141f1d;
+}
+
+.setting-item:hover {
+  opacity: 0.8;
+  transform: translateX(4px);
+}
+
+.setting-title {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.4;
+  flex: 1;
+}
+
+.light .setting-title {
+  color: #121616;
+}
+
+.dark .setting-title {
+  color: white;
+}
+
+.setting-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+}
+
+.light .setting-icon {
+  color: #121616;
+}
+
+.dark .setting-icon {
+  color: white;
+}
+
+/* Edit Modal */
+.edit-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.6);
+}
+
+.modal-content {
+  background: #1a2826;
+  padding: 32px;
+  border-radius: 8px;
+  width: 100%;
+  max-width: 500px;
+  position: relative;
+  z-index: 1001;
+}
+
+.modal-content h2 {
+  color: white;
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form-group {
+  margin-bottom: 12px;
+}
+
+.edit-form input {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 4px;
+  border: none;
+  background-color: #141f1d;
+  color: white;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.edit-form input:focus {
+  outline: 2px solid #67ccbd;
+}
+
+.edit-form input::placeholder {
+  color: #9dbeb9;
+}
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.save-btn,
+.cancel-btn {
+  padding: 8px 16px;
+  border-radius: 4px;
+  border: none;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.save-btn {
+  background-color: #2b403d;
+  color: white;
+}
+
+.cancel-btn {
+  background-color: #6b7280;
+  color: white;
+}
+
+.save-btn:hover,
+.cancel-btn:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .owner-profile {
+    padding: 24px 16px;
+  }
+
+  .profile-header {
+    padding: 24px 0;
+  }
+
+  .profile-avatar {
+    width: 96px;
+    height: 96px;
+  }
+
+  .profile-name {
+    font-size: 20px;
+  }
+
+  .section-title {
+    font-size: 20px;
+  }
+
+  .contact-grid {
+    grid-template-columns: 1fr;
+    gap: 16px 0;
+  }
+
+  .contact-item {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 16px 0;
+  }
+
+  .modal-content {
+    margin: 16px;
+    padding: 24px;
+  }
+
+  .form-actions {
+    flex-direction: column;
+  }
+
+  .save-btn,
+  .cancel-btn {
+    width: 100%;
+    padding: 12px;
+  }
+}
+
+@media (min-width: 480px) and (max-width: 768px) {
+  .edit-profile-btn {
+    width: auto;
+    min-width: 120px;
+  }
+}

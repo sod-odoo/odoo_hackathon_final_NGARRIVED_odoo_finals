@@ -55,16 +55,26 @@
     max-width: 100vw;
   }
   
-  /* Smooth page transitions */
+  /* Loading and layout styles */
   .main-content {
     position: relative;
-    overflow: hidden;
+    min-height: 100vh;
   }
   
-  /* Prevent layout shifts during transitions */
+  /* Prevent layout shifts during loading */
   .App {
     position: relative;
     min-height: 100vh;
+  }
+  
+  /* Custom loading animations */
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  
+  .loading-fade-in {
+    animation: fadeIn 0.3s ease-in-out;
   }
 }
 
