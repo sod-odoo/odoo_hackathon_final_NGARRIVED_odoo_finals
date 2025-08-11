@@ -1,10 +1,11 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { ThemeProvider } from './contexts/ThemeContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 
 // Import all page components
+import LandingPage from './pages/LandingPage';
 import Home from './pages/Home';
 import Discover from './pages/Discover';
 import Login from './pages/Login';
@@ -22,16 +23,34 @@ import FacilityManagement from './pages/FacilityManagement';
 // Import global styles
 import './styles/global.css';
 
+// Component to conditionally render navbar and footer
+const ConditionalLayout = () => {
+  const location = useLocation();
+  const isLandingPage = location.pathname === '/';
+  
+  if (isLandingPage) {
+    return null; // Don't render navbar and footer on landing page
+  }
+  
+  return (
+    <>
+      <Navbar />
+      <Footer />
+    </>
+  );
+};
+
 function App() {
   return (
     <ThemeProvider>
       <Router>
         <div className="App">
-          <Navbar />
+          <ConditionalLayout />
           <main className="main-content">
             <Routes>
               {/* Public Routes */}
-              <Route path="/" element={<Home />} />
+              <Route path="/" element={<LandingPage />} />
+              <Route path="/dashboard" element={<Home />} />
               <Route path="/discover" element={<Discover />} />
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<SignUp />} />
@@ -53,7 +72,6 @@ function App() {
               <Route path="*" element={<Home />} />
             </Routes>
           </main>
-          <Footer />
         </div>
       </Router>
     </ThemeProvider>
