@@ -1,15 +1,18 @@
-import React, { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
 import './Navbar.css';
 
 const Navbar = () => {
   const { theme, toggleTheme, isDark } = useTheme();
   const location = useLocation();
+  const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   
-  // Check if user is logged in (you can replace this with actual auth logic)
+  // Check if user is logged in from localStorage
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [userRole, setUserRole] = useState('');
+  const [userEmail, setUserEmail] = useState('');
 
   const isActiveLink = (path) => {
     return location.pathname === path;
@@ -17,6 +20,34 @@ const Navbar = () => {
 
   const handleMenuToggle = () => {
     setIsMenuOpen(!isMenuOpen);
+  };
+
+  // Check authentication status on component mount
+  useEffect(() => {
+    const role = localStorage.getItem('userRole');
+    const email = localStorage.getItem('userEmail');
+    
+    if (role && email) {
+      setIsLoggedIn(true);
+      setUserRole(role);
+      setUserEmail(email);
+    } else {
+      setIsLoggedIn(false);
+      setUserRole('');
+      setUserEmail('');
+    }
+  }, []);
+
+  // Handle logout
+  const handleLogout = () => {
+    localStorage.removeItem('userRole');
+    localStorage.removeItem('userEmail');
+    localStorage.removeItem('userFullName');
+    setIsLoggedIn(false);
+    setUserRole('');
+    setUserEmail('');
+    setIsMenuOpen(false);
+    navigate('/');
   };
 
   // Logo SVG component
@@ -114,6 +145,10 @@ const Navbar = () => {
           {/* Auth buttons */}
           {isLoggedIn ? (
             <div className="user-menu">
+              <div className="user-info">
+                <span className="user-role">{userRole === 'facility-owner' ? 'Facility Owner' : userRole === 'admin' ? 'Admin' : 'Customer'}</span>
+                <span className="user-email">{userEmail}</span>
+              </div>
               <Link to="/profile" className="profile-avatar">
                 <div 
                   className="avatar"
@@ -122,6 +157,9 @@ const Navbar = () => {
                   }}
                 />
               </Link>
+              <button onClick={handleLogout} className="logout-btn">
+                Logout
+              </button>
             </div>
           ) : (
             <div className="auth-buttons">
@@ -180,7 +218,17 @@ const Navbar = () => {
           About
         </Link>
         
-        {!isLoggedIn && (
+        {isLoggedIn ? (
+          <div className="mobile-user-info">
+            <div className="mobile-user-details">
+              <span className="mobile-user-role">{userRole === 'facility-owner' ? 'Facility Owner' : userRole === 'admin' ? 'Admin' : 'Customer'}</span>
+              <span className="mobile-user-email">{userEmail}</span>
+            </div>
+            <button onClick={handleLogout} className="btn btn-secondary mobile-btn">
+              Logout
+            </button>
+          </div>
+        ) : (
           <div className="mobile-auth-buttons">
             <Link 
               to="/login" 

@@ -104,7 +104,7 @@ const VenueDetails = () => {
     if (selectedCourt && selectedTimeSlot) {
       navigate(`/booking/${venue.id}?court=${selectedCourt.id}&date=${selectedDate}&time=${selectedTimeSlot}`);
     } else {
-      alert('Please select a court and time slot');
+      // TODO: Replace with proper error handling/toast notification
     }
   };
 

@@ -51,13 +51,13 @@ const SignUp = () => {
     // Validate password strength
     const passwordValidation = validatePassword(formData.password);
     if (!passwordValidation.isValid) {
-      alert('Please ensure your password meets all security requirements');
+      // TODO: Replace with proper error handling/toast notification
       return;
     }
     
     // Validate passwords match
     if (formData.password !== formData.confirmPassword) {
-      alert('Passwords do not match');
+      // TODO: Replace with proper error handling/toast notification
       return;
     }
     
@@ -67,10 +67,18 @@ const SignUp = () => {
     setTimeout(() => {
       setIsLoading(false);
       
+      // Store user role in localStorage for role-based access control
+      localStorage.setItem('userRole', formData.role);
+      localStorage.setItem('userEmail', formData.email);
+      localStorage.setItem('userFullName', formData.fullName);
+      
       // Redirect based on role
       if (formData.role === 'facility-owner') {
         // Facility owners need to complete their profile first
         navigate('/facility/setup');
+      } else if (formData.role === 'admin') {
+        // Admin users go to facility dashboard for now
+        navigate('/facility/dashboard');
       } else {
         // Regular customers go through email verification
         navigate('/verification');

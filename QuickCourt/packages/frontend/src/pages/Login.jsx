@@ -36,34 +36,34 @@ const Login = () => {
     
     // Validate password strength for login (optional but good practice)
     if (formData.password && !validatePassword(formData.password).isValid) {
-      alert('Please check your password format');
+      // TODO: Replace with proper error handling/toast notification
       return;
     }
     
     setIsLoading(true);
     setDemoLoading(''); // Reset demo loading state
     
-    // Debug: Log the current form data
-    console.log('Form submitted with:', formData);
+    // Form data ready for submission
     
     // Simulate API call
     setTimeout(() => {
       setIsLoading(false);
       
+      // Store user role in localStorage for role-based access control
+      localStorage.setItem('userRole', formData.role);
+      localStorage.setItem('userEmail', formData.email);
+      
       // Redirect based on role
-      console.log('Redirecting based on role:', formData.role);
       switch (formData.role) {
         case 'facility-owner':
-          console.log('Navigating to facility dashboard');
           navigate('/facility/dashboard');
           break;
         case 'admin':
-          console.log('Navigating to admin dashboard');
-          navigate('/admin/dashboard');
+          // For now, redirect to facility dashboard as admin functionality is not yet implemented
+          navigate('/facility/dashboard');
           break;
         default:
-          console.log('Navigating to home page (customer)');
-          navigate('/');
+          navigate('/dashboard');
       }
     }, 1000);
   };
@@ -194,108 +194,108 @@ const Login = () => {
             </button>
           </div>
 
-          {/* Demo Credentials Section */}
-          <div className="demo-credentials">
-            <h3 className="demo-title">Demo Credentials</h3>
-            <p className="demo-subtitle">Click any button below to automatically sign in with demo credentials</p>
-            <div className="demo-accounts">
-              <div className="demo-account">
-                <h4>👤 Customer Account</h4>
-                <div className="demo-details">
-                  <p><strong>Email:</strong> customer@demo.com</p>
-                  <p><strong>Password:</strong> demo123</p>
-                  <p><strong>Role:</strong> <span className="role-badge customer">Customer</span></p>
-                </div>
-                <button 
-                  type="button" 
-                  className={`demo-btn ${demoLoading === 'customer' ? 'loading' : ''}`}
-                  disabled={demoLoading !== ''}
-                  onClick={() => {
-                    setDemoLoading('customer');
-                    setFormData({
-                      email: 'customer@demo.com',
-                      password: 'demo123',
-                      role: 'customer'
-                    });
-                    // Auto-submit after a brief delay to ensure state is updated
-                    setTimeout(() => {
-                      const form = document.querySelector('.auth-form');
-                      if (form) form.requestSubmit();
-                    }, 100);
-                  }}
-                >
-                  {demoLoading === 'customer' ? 'Signing In...' : 'Sign In as Customer'}
-                </button>
-              </div>
-              
-              <div className="demo-account">
-                <h4>🏢 Facility Owner Account</h4>
-                <div className="demo-details">
-                  <p><strong>Email:</strong> facility@demo.com</p>
-                  <p><strong>Password:</strong> demo123</p>
-                  <p><strong>Role:</strong> <span className="role-badge facility">Facility Owner</span></p>
-                </div>
-                <button 
-                  type="button" 
-                  className={`demo-btn ${demoLoading === 'facility' ? 'loading' : ''}`}
-                  disabled={demoLoading !== ''}
-                  onClick={() => {
-                    setDemoLoading('facility');
-                    setFormData({
-                      email: 'facility@demo.com',
-                      password: 'demo123',
-                      role: 'facility-owner'
-                    });
-                    // Auto-submit after a brief delay to ensure state is updated
-                    setTimeout(() => {
-                      const form = document.querySelector('.auth-form');
-                      if (form) form.requestSubmit();
-                    }, 100);
-                  }}
-                >
-                  {demoLoading === 'facility' ? 'Signing In...' : 'Sign In as Facility Owner'}
-                </button>
-              </div>
-              
-              <div className="demo-account">
-                <h4>🛡️ Admin Account</h4>
-                <div className="demo-details">
-                  <p><strong>Email:</strong> admin@demo.com</p>
-                  <p><strong>Password:</strong> demo123</p>
-                  <p><strong>Role:</strong> <span className="role-badge admin">Admin</span></p>
-                </div>
-                <button 
-                  type="button" 
-                  className={`demo-btn ${demoLoading === 'admin' ? 'loading' : ''}`}
-                  disabled={demoLoading !== ''}
-                  onClick={() => {
-                    setDemoLoading('admin');
-                    setFormData({
-                      email: 'admin@demo.com',
-                      password: 'demo123',
-                      role: 'admin'
-                    });
-                    // Auto-submit after a brief delay to ensure state is updated
-                    setTimeout(() => {
-                      const form = document.querySelector('.auth-form');
-                      if (form) form.requestSubmit();
-                    }, 100);
-                  }}
-                >
-                  {demoLoading === 'admin' ? 'Signing In...' : 'Sign In as Admin'}
-                </button>
-              </div>
-            </div>
-          </div>
+                     <div className="auth-footer">
+             <p>
+               Don't have an account?{' '}
+               <Link to="/signup" className="auth-link">
+                 Sign up here
+               </Link>
+             </p>
+           </div>
 
-          <div className="auth-footer">
-            <p>
-              Don't have an account?{' '}
-              <Link to="/signup" className="auth-link">
-                Sign up here
-              </Link>
-            </p>
-          </div>
+           {/* Demo Credentials Section */}
+           <div className="demo-credentials">
+             <h3 className="demo-title">Demo Credentials</h3>
+             <p className="demo-subtitle">Click any button below to automatically sign in with demo credentials</p>
+             <div className="demo-accounts">
+               <div className="demo-account">
+                 <h4>👤 Customer Account</h4>
+                 <div className="demo-details">
+                   <p><strong>Email:</strong> customer@demo.com</p>
+                   <p><strong>Password:</strong> Demo123!</p>
+                   <p><strong>Role:</strong> <span className="role-badge customer">Customer</span></p>
+                 </div>
+                 <button 
+                   type="button" 
+                   className={`demo-btn ${demoLoading === 'customer' ? 'loading' : ''}`}
+                   disabled={demoLoading !== ''}
+                   onClick={() => {
+                     setDemoLoading('customer');
+                     setFormData({
+                       email: 'customer@demo.com',
+                       password: 'Demo123!',
+                       role: 'customer'
+                     });
+                     // Auto-submit after a brief delay to ensure state is updated
+                     setTimeout(() => {
+                       const form = document.querySelector('.auth-form');
+                       if (form) form.requestSubmit();
+                     }, 100);
+                   }}
+                 >
+                   {demoLoading === 'customer' ? 'Signing In...' : 'Sign In as Customer'}
+                 </button>
+               </div>
+               
+               <div className="demo-account">
+                 <h4>🏢 Facility Owner Account</h4>
+                 <div className="demo-details">
+                   <p><strong>Email:</strong> facility@demo.com</p>
+                   <p><strong>Password:</strong> Facility123!</p>
+                   <p><strong>Role:</strong> <span className="role-badge facility">Facility Owner</span></p>
+                 </div>
+                 <button 
+                   type="button" 
+                   className={`demo-btn ${demoLoading === 'facility' ? 'loading' : ''}`}
+                   disabled={demoLoading !== ''}
+                   onClick={() => {
+                     setDemoLoading('facility');
+                     setFormData({
+                       email: 'facility@demo.com',
+                       password: 'Facility123!',
+                       role: 'facility-owner'
+                     });
+                     // Auto-submit after a brief delay to ensure state is updated
+                     setTimeout(() => {
+                       const form = document.querySelector('.auth-form');
+                       if (form) form.requestSubmit();
+                     }, 100);
+                   }}
+                 >
+                   {demoLoading === 'facility' ? 'Signing In...' : 'Sign In as Facility Owner'}
+                 </button>
+               </div>
+               
+               <div className="demo-account">
+                 <h4>🛡️ Admin Account</h4>
+                 <div className="demo-details">
+                   <p><strong>Email:</strong> admin@demo.com</p>
+                   <p><strong>Password:</strong> Admin123!</p>
+                   <p><strong>Role:</strong> <span className="role-badge admin">Admin</span></p>
+                 </div>
+                 <button 
+                   type="button" 
+                   className={`demo-btn ${demoLoading === 'admin' ? 'loading' : ''}`}
+                   disabled={demoLoading !== ''}
+                   onClick={() => {
+                     setDemoLoading('admin');
+                     setFormData({
+                       email: 'admin@demo.com',
+                       password: 'Admin123!',
+                       role: 'admin'
+                     });
+                     // Auto-submit after a brief delay to ensure state is updated
+                     setTimeout(() => {
+                       const form = document.querySelector('.auth-form');
+                       if (form) form.requestSubmit();
+                     }, 100);
+                   }}
+                 >
+                   {demoLoading === 'admin' ? 'Signing In...' : 'Sign In as Admin'}
+                 </button>
+               </div>
+             </div>
+           </div>
         </div>
       </div>
     </div>
