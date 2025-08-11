@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import AdminLayout from '../../components/admin/AdminLayout';
 import { useTheme } from '../../contexts/ThemeContext';
 
 const UserManagement = () => {
@@ -44,8 +43,7 @@ const UserManagement = () => {
   };
 
   return (
-    <AdminLayout>
-      <div className="layout-content-container flex flex-col max-w-[960px] flex-1">
+    <div className="layout-content-container flex flex-col max-w-[960px] flex-1">
         <div className="flex flex-wrap justify-between gap-3 p-4">
           <div className="flex min-w-72 flex-col gap-3">
             <h1 className={`text-[32px] font-bold leading-tight ${isDark ? 'text-white' : 'text-[#101817]'}`}>
@@ -215,7 +213,6 @@ const UserManagement = () => {
           </button>
         </div>
       </div>
-    </AdminLayout>
   );
 };
 

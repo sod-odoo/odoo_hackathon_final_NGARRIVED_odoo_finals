@@ -62,14 +62,19 @@ const Login = () => {
       localStorage.setItem('userRole', formData.role);
       localStorage.setItem('userEmail', formData.email);
       
+      // Store admin token if admin role
+      if (formData.role === 'admin') {
+        localStorage.setItem('adminToken', 'admin-auth-token-' + Date.now());
+      }
+      
       // Redirect based on role
       switch (formData.role) {
         case 'facility-owner':
           navigate('/facility/dashboard');
           break;
         case 'admin':
-          // For now, redirect to facility dashboard as admin functionality is not yet implemented
-          navigate('/facility/dashboard');
+          // Redirect to admin dashboard
+          navigate('/admin/dashboard');
           break;
         default:
           navigate('/dashboard');

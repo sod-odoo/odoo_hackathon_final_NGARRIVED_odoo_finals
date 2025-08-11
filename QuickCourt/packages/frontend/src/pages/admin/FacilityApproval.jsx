@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import AdminLayout from '../../components/admin/AdminLayout';
 import { useTheme } from '../../contexts/ThemeContext';
 
 // Mock data - replace with actual API calls
@@ -128,8 +127,7 @@ const FacilityApproval = () => {
   };
 
   return (
-    <AdminLayout>
-      <div className="gap-1 px-6 flex flex-1 justify-center py-5">
+    <div className="gap-1 px-6 flex flex-1 justify-center py-5">
         {/* Filters Sidebar */}
         <div className="layout-content-container flex flex-col w-80">
           <h3 className={`text-lg font-bold leading-tight tracking-[-0.015em] px-4 pb-2 pt-4 ${
@@ -290,7 +288,6 @@ const FacilityApproval = () => {
           </div>
         </div>
       </div>
-    </AdminLayout>
   );
 };
 

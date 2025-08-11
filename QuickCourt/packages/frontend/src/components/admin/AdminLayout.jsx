@@ -1,25 +1,31 @@
 import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTheme } from '../../contexts/ThemeContext';
 
 const AdminLayout = ({ children }) => {
   const { isDark } = useTheme();
   const location = useLocation();
+  const navigate = useNavigate();
 
   const navLinks = [
     { path: '/admin/dashboard', label: 'Dashboard' },
-    { path: '/admin/bookings', label: 'Bookings' },
-    { path: '/admin/facilities', label: 'Facilities' },
-    { path: '/admin/users', label: 'Users' },
-    { path: '/admin/reports', label: 'Reports' }
+    { path: '/admin/facility-approval', label: 'Facility Approval' },
+    { path: '/admin/user-management', label: 'User Management' }
   ];
+
+  const handleLogout = () => {
+    // Clear admin session/token
+    localStorage.removeItem('adminToken');
+    // Redirect to login page
+    navigate('/login');
+  };
 
   return (
     <div className={`relative flex size-full min-h-screen flex-col ${isDark ? 'bg-gray-900' : 'bg-[#f9fbfb]'}`}>
       <div className="layout-container flex h-full grow flex-col">
         <header className={`flex items-center justify-between whitespace-nowrap border-b border-solid ${isDark ? 'border-gray-700' : 'border-b-[#eaf1f0]'} px-10 py-3`}>
           <div className="flex items-center gap-8">
-            <Link to="/" className={`flex items-center gap-4 ${isDark ? 'text-white' : 'text-[#101817]'}`}>
+            <Link to="/admin/dashboard" className={`flex items-center gap-4 ${isDark ? 'text-white' : 'text-[#101817]'}`}>
               <div className="size-4">
                 <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <path
@@ -28,18 +34,18 @@ const AdminLayout = ({ children }) => {
                   />
                 </svg>
               </div>
-              <h2 className="text-lg font-bold leading-tight tracking-[-0.015em]">QuickCourt</h2>
+              <h2 className="text-lg font-bold leading-tight tracking-[-0.015em]">QuickCourt Admin</h2>
             </Link>
             <nav className="flex items-center gap-9">
               {navLinks.map((link) => (
                 <Link
                   key={link.path}
                   to={link.path}
-                  className={`text-sm font-medium leading-normal ${
+                  className={`text-sm font-medium leading-normal transition-colors duration-200 ${
                     location.pathname === link.path
                       ? isDark
                         ? 'text-blue-400'
-                        : 'text-[#101817]'
+                        : 'text-[#67ccbd]'
                       : isDark
                       ? 'text-gray-400 hover:text-white'
                       : 'text-[#5c8a83] hover:text-[#101817]'
@@ -50,36 +56,26 @@ const AdminLayout = ({ children }) => {
               ))}
             </nav>
           </div>
-          <div className="flex flex-1 justify-end gap-8">
-            <div className="relative flex items-center min-w-40 h-10 max-w-64">
-              <div className={`absolute left-4 text-[#5c8a83] ${isDark ? 'text-gray-400' : ''}`}>
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 256 256">
-                  <path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z" />
-                </svg>
-              </div>
-              <input
-                type="search"
-                placeholder="Search"
-                className={`form-input pl-12 pr-4 w-full h-full rounded-lg ${
-                  isDark
-                    ? 'bg-gray-800 border-gray-700 text-white placeholder-gray-400'
-                    : 'bg-[#eaf1f0] border-none text-[#101817] placeholder-[#5c8a83]'
-                } focus:ring-0 focus:outline-none`}
-              />
+          <div className="flex items-center gap-6">
+            <div className="flex items-center gap-2">
+              <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-[#5c8a83]'}`}>Admin</span>
             </div>
             <button
-              className={`flex items-center justify-center h-10 px-2.5 rounded-lg ${
-                isDark ? 'bg-gray-800 text-white' : 'bg-[#eaf1f0] text-[#101817]'
+              onClick={handleLogout}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 ${
+                isDark 
+                  ? 'bg-red-600 hover:bg-red-700 text-white' 
+                  : 'bg-red-500 hover:bg-red-600 text-white'
               }`}
             >
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256">
-                <path d="M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.81a40,40,0,0,0,78.38,0H208a16,16,0,0,0,13.8-24.06ZM128,216a24,24,0,0,1-22.62-16h45.24A24,24,0,0,1,128,216ZM48,184c7.7-13.24,16-43.92,16-80a64,64,0,1,1,128,0c0,36.05,8.28,66.73,16,80Z" />
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256">
+                <path d="M112,216a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V40a8,8,0,0,1,8-8h56a8,8,0,0,1,0,16H56V208h48a8,8,0,0,1,0,16Zm109.66-93.66-40-40a8,8,0,0,0-11.32,11.32L196.69,120H104a8,8,0,0,0,0,16h92.69l-26.35,26.34a8,8,0,0,0,11.32,11.32l40-40a8,8,0,0,0,0-11.32Z" />
               </svg>
+              Logout
             </button>
-            <div className="size-10 rounded-full bg-cover bg-center bg-no-repeat" style={{ backgroundImage: 'url("/path/to/admin-avatar.jpg")' }} />
           </div>
         </header>
-        <main className="flex-1 px-40 py-5">
+        <main className="flex-1 px-10 py-5">
           {children}
         </main>
       </div>

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { ThemeProvider } from './contexts/ThemeContext';
 import Navbar from './components/Navbar';
+import CustomerNavbar from './components/CustomerNavbar';
 import Footer from './components/Footer';
 
 // Import all page components
@@ -23,6 +24,11 @@ import FacilityOwnerDashboard from './pages/FacilityOwnerDashboard';
 import FacilityManagement from './pages/FacilityManagement';
 import FacilityBookings from './pages/FacilityBookings';
 import OwnerProfile from './pages/OwnerProfile';
+import Bookings from './pages/Bookings'; // Added import for Bookings page
+import AdminLayout from './components/admin/AdminLayout'; // Added import for AdminLayout
+import AdminDashboard from './pages/admin/AdminDashboard'; // Added import for AdminDashboard
+import FacilityApproval from './pages/admin/FacilityApproval'; // Added import for FacilityApproval
+import UserManagement from './pages/admin/UserManagement'; // Added import for UserManagement
 
 // Import global styles
 import './styles/global.css';
@@ -292,9 +298,25 @@ const ConditionalLayout = () => {
   const location = useLocation();
   const isLandingPage = location.pathname === '/';
   const isFacilityOwnerPage = location.pathname.startsWith('/facility/');
+  const isAdminPage = location.pathname.startsWith('/admin/');
+  const isCustomerPage = location.pathname.startsWith('/dashboard') || 
+                        location.pathname.startsWith('/venues') || 
+                        location.pathname.startsWith('/discover') || 
+                        location.pathname.startsWith('/booking') || 
+                        location.pathname.startsWith('/profile') ||
+                        location.pathname.startsWith('/venue/');
   
-  if (isLandingPage || isFacilityOwnerPage) {
-    return null; // Don't render navbar and footer on landing page or facility owner pages
+  if (isLandingPage || isFacilityOwnerPage || isAdminPage) {
+    return null; // Don't render navbar and footer on landing page, facility owner pages, or admin pages
+  }
+  
+  if (isCustomerPage) {
+    return (
+      <>
+        <CustomerNavbar />
+        <Footer />
+      </>
+    );
   }
   
   return (
@@ -326,6 +348,7 @@ const MainContent = () => {
       {/* Protected Routes */}
       <Route path="/booking/:venueId?" element={<Booking />} />
       <Route path="/booking-confirmation/:bookingId" element={<BookingConfirmation />} />
+      <Route path="/bookings" element={<Bookings />} />
       <Route path="/profile" element={<Profile />} />
       <Route path="/profile/edit" element={<EditProfile />} />
       <Route path="/venues" element={<Venues />} />
@@ -338,6 +361,23 @@ const MainContent = () => {
       <Route path="/facility/bookings" element={<FacilityBookings />} />
       <Route path="/facility/time-slots" element={<TimeSlotManagement />} />
       <Route path="/facility/profile" element={<OwnerProfile />} />
+      
+      {/* Admin Routes */}
+      <Route path="/admin/dashboard" element={
+        <AdminLayout>
+          <AdminDashboard />
+        </AdminLayout>
+      } />
+      <Route path="/admin/facility-approval" element={
+        <AdminLayout>
+          <FacilityApproval />
+        </AdminLayout>
+      } />
+      <Route path="/admin/user-management" element={
+        <AdminLayout>
+          <UserManagement />
+        </AdminLayout>
+      } />
       
       {/* Catch-all route for 404 */}
       <Route path="*" element={<Home />} />

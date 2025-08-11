@@ -1,6 +1,5 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import AdminLayout from '../../components/admin/AdminLayout';
 import { useTheme } from '../../contexts/ThemeContext';
 
 // Mock data - replace with actual API calls
@@ -142,8 +141,7 @@ const AdminDashboard = () => {
   const { isDark } = useTheme();
 
   return (
-    <AdminLayout>
-      <div className="layout-content-container flex flex-col max-w-[960px] flex-1">
+    <div className="layout-content-container flex flex-col max-w-[960px] flex-1">
         <h2 className={`tracking-light text-[28px] font-bold leading-tight px-4 text-left pb-3 pt-5 ${
           isDark ? 'text-white' : 'text-[#101817]'
         }`}>
@@ -251,7 +249,6 @@ const AdminDashboard = () => {
           ))}
         </div>
       </div>
-    </AdminLayout>
   );
 };
 
