@@ -1,390 +1,260 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useTheme } from '../contexts/ThemeContext';
-import './AdminReports.css';
 
 const AdminReports = () => {
-  const { isDark } = useTheme();
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedReportType, setSelectedReportType] = useState('all');
-  const [selectedStatus, setSelectedStatus] = useState('all');
-  const [selectedDateRange, setSelectedDateRange] = useState('all');
+  const [filters, setFilters] = useState({
+    reportType: '',
+    status: '',
+    dateRange: ''
+  });
 
-  // Mock reports data
+  // Mock data - replace with actual data from your backend
   const reports = [
     {
-      id: 1,
-      type: 'inappropriate-content',
-      status: 'pending',
-      reporter: 'John Doe',
-      reportedUser: 'Mike Smith',
-      description: 'User posted inappropriate content in facility review',
-      date: '2024-01-20',
-      priority: 'high'
+      id: '#12345',
+      type: 'User',
+      reportedBy: 'Ethan Harper (ethan.harper@email.com)',
+      reportedEntity: 'Facility: The Grand Hotel',
+      reason: 'Inappropriate content',
+      status: 'in_progress'
     },
     {
-      id: 2,
-      type: 'fraud',
-      status: 'investigating',
-      reporter: 'Jane Wilson',
-      reportedUser: 'Sarah Johnson',
-      description: 'Suspicious booking patterns and payment issues',
-      date: '2024-01-19',
-      priority: 'critical'
+      id: '#12346',
+      type: 'Facility',
+      reportedBy: 'Olivia Bennett (olivia.bennett@email.com)',
+      reportedEntity: 'User: Liam Carter',
+      reason: 'Harassment',
+      status: 'pending'
     },
     {
-      id: 3,
-      type: 'harassment',
-      status: 'resolved',
-      reporter: 'Bob Brown',
-      reportedUser: 'Alex Davis',
-      description: 'User reported harassment during facility visit',
-      date: '2024-01-18',
-      priority: 'high'
-    },
-    {
-      id: 4,
-      type: 'facility-violation',
-      status: 'pending',
-      reporter: 'Admin System',
-      reportedUser: 'City Sports Center',
-      description: 'Facility operating without proper permits',
-      date: '2024-01-17',
-      priority: 'medium'
+      id: '#12347',
+      type: 'Other',
+      reportedBy: 'System Generated',
+      reportedEntity: 'Facility: The Cozy Cafe',
+      reason: 'Spam',
+      status: 'resolved'
     }
   ];
 
-  const reportTypes = [
-    { id: 'all', label: 'All Types' },
-    { id: 'inappropriate-content', label: 'Inappropriate Content' },
-    { id: 'fraud', label: 'Fraud' },
-    { id: 'harassment', label: 'Harassment' },
-    { id: 'facility-violation', label: 'Facility Violation' }
-  ];
-
-  const statuses = [
-    { id: 'all', label: 'All Statuses' },
-    { id: 'pending', label: 'Pending' },
-    { id: 'investigating', label: 'Investigating' },
-    { id: 'resolved', label: 'Resolved' },
-    { id: 'dismissed', label: 'Dismissed' }
-  ];
-
-  const dateRanges = [
-    { id: 'all', label: 'All Time' },
-    { id: 'today', label: 'Today' },
-    { id: 'week', label: 'This Week' },
-    { id: 'month', label: 'This Month' }
-  ];
-
-  const getPriorityColor = (priority) => {
-    switch (priority) {
-      case 'critical':
-        return 'priority-critical';
-      case 'high':
-        return 'priority-high';
-      case 'medium':
-        return 'priority-medium';
-      case 'low':
-        return 'priority-low';
-      default:
-        return '';
-    }
+  const stats = {
+    totalReports: 250,
+    pendingActions: 35,
+    resolvedCases: 215
   };
 
-  const getStatusColor = (status) => {
-    switch (status) {
-      case 'pending':
-        return 'status-pending';
-      case 'investigating':
-        return 'status-investigating';
-      case 'resolved':
-        return 'status-resolved';
-      case 'dismissed':
-        return 'status-dismissed';
-      default:
-        return '';
-    }
-  };
-
-  const getTypeLabel = (type) => {
-    switch (type) {
-      case 'inappropriate-content':
-        return 'Inappropriate Content';
-      case 'fraud':
-        return 'Fraud';
-      case 'harassment':
-        return 'Harassment';
-      case 'facility-violation':
-        return 'Facility Violation';
-      default:
-        return type;
-    }
+  const handleCreateReport = () => {
+    // Handle creating new report
+    console.log('Create new report');
   };
 
   const handleReportAction = (reportId, action) => {
-    switch (action) {
-      case 'investigate':
-        console.log(`Start investigation for report ${reportId}`);
-        break;
-      case 'resolve':
-        console.log(`Resolve report ${reportId}`);
-        break;
-      case 'dismiss':
-        if (window.confirm('Are you sure you want to dismiss this report?')) {
-          console.log(`Dismiss report ${reportId}`);
-        }
-        break;
-      case 'escalate':
-        console.log(`Escalate report ${reportId}`);
-        break;
-      default:
-        break;
-    }
+    // Handle report actions (view, approve, dismiss)
+    console.log(`Report ${reportId} action: ${action}`);
   };
 
-  const filteredReports = reports.filter(report => {
-    const matchesSearch = report.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         report.reporter.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         report.reportedUser.toLowerCase().includes(searchQuery.toLowerCase());
-    
-    const matchesType = selectedReportType === 'all' || report.type === selectedReportType;
-    const matchesStatus = selectedStatus === 'all' || report.status === selectedStatus;
-    
-    return matchesSearch && matchesType && matchesStatus;
-  });
+  const handleViewFullReport = () => {
+    // Handle viewing full report
+    console.log('View full report');
+  };
 
   return (
-    <div className={`admin-reports ${isDark ? 'dark' : 'light'}`}>
-      <div className="layout-container">
-        {/* Header */}
-        <header className="admin-header">
-          <div className="header-brand">
-            <div className="logo-icon">
-              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M42.4379 44C42.4379 44 36.0744 33.9038 41.1692 24C46.8624 12.9336 42.2078 4 42.2078 4L7.01134 4C7.01134 4 11.6577 12.932 5.96912 23.9969C0.876273 33.9029 7.27094 44 7.27094 44L42.4379 44Z" fill="currentColor"></path>
-              </svg>
-            </div>
-            <h2 className="brand-title">Admin Panel</h2>
+    <div className="gap-1 px-6 flex flex-1 justify-center py-5">
+      <div className="layout-content-container flex flex-col max-w-[920px] flex-1">
+        <div className="flex flex-wrap justify-between gap-3 p-4">
+          <div className="flex min-w-72 flex-col gap-3">
+            <p className="text-[#101817] tracking-light text-[32px] font-bold leading-tight">
+              Reports & Moderation
+            </p>
+            <p className="text-[#5c8a83] text-sm font-normal leading-normal">
+              Manage user and facility reports, ensuring a safe and compliant platform.
+            </p>
           </div>
-          
-          <div className="header-navigation">
-            <a className="nav-link" href="/admin/dashboard">Dashboard</a>
-            <a className="nav-link" href="/admin/users">Users</a>
-            <a className="nav-link" href="/admin/facilities">Facilities</a>
-            <a className="nav-link active" href="/admin/reports">Reports</a>
-            <a className="nav-link" href="/admin/settings">Settings</a>
-          </div>
-          
-          <div className="profile-avatar">
-            <img 
-              src="https://lh3.googleusercontent.com/aida-public/AB6AXuBQQbqge72NFmP1o4uJ5Xgs4GuIppiDGk55evWdDDDvw_AP4ZWWOPILM1bk_TT4vDxXlh2eN9nPPGoztcqgXTF1Vv01tv4GR4RUI10rTep9b4G7jrixjhAXeTCL_uAKqXzvzvvhDF27-92mEgAzV2_vfzX_CTyX93Groyo_zB0BHdqNP4f03a0ViMHctEX8Kk6SoUXeXTzBGKnoeM9XuJ2L3G2QCET7-im92K7zVxmicfr2h-W5y4wQdAzIZa0O2cfgJUI9Iu4VqQg" 
-              alt="Admin Profile" 
-            />
-          </div>
-        </header>
+          <button
+            onClick={handleCreateReport}
+            className="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-8 px-4 bg-[#2b403d] text-white text-sm font-medium leading-normal"
+          >
+            <span className="truncate">Create Report</span>
+          </button>
+        </div>
 
-        <div className="main-content">
-          <div className="content-header">
-            <div className="header-text">
-              <motion.h1 
-                className="page-title"
-                initial={{ opacity: 0, y: -20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-              >
-                Reports & Moderation
-              </motion.h1>
-              <p className="page-subtitle">Manage user and facility reports, ensuring a safe and compliant platform.</p>
-            </div>
-            
-            <motion.button
-              className="create-report-btn"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-            >
-              Create Report
-            </motion.button>
-          </div>
-
-          {/* Search and Filters */}
-          <div className="search-filters">
-            <div className="search-container">
-              <div className="search-icon">
+        <div className="px-4 py-3">
+          <label className="flex flex-col min-w-40 h-12 w-full">
+            <div className="flex w-full flex-1 items-stretch rounded-lg h-full">
+              <div className="text-[#5c8a83] flex border-none bg-[#2b403d] items-center justify-center pl-4 rounded-l-lg border-r-0">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 256 256">
-                  <path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"></path>
+                  <path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z" />
                 </svg>
               </div>
               <input
-                type="text"
                 placeholder="Search by ID, name, or keyword"
+                className="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-[#101817] focus:outline-0 focus:ring-0 border-none bg-[#2b403d] focus:border-none h-full placeholder:text-[#5c8a83] px-4 rounded-l-none border-l-0 pl-2 text-base font-normal leading-normal"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="search-input"
               />
             </div>
+          </label>
+        </div>
 
-            <div className="filter-buttons">
-              {reportTypes.map((type) => (
-                <motion.button
-                  key={type.id}
-                  className={`filter-btn ${selectedReportType === type.id ? 'active' : ''}`}
-                  onClick={() => setSelectedReportType(type.id)}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                >
-                  {type.label}
-                </motion.button>
-              ))}
-              
-              {statuses.map((status) => (
-                <motion.button
-                  key={status.id}
-                  className={`filter-btn ${selectedStatus === status.id ? 'active' : ''}`}
-                  onClick={() => setSelectedStatus(status.id)}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                >
-                  {status.label}
-                </motion.button>
-              ))}
-              
-              {dateRanges.map((range) => (
-                <motion.button
-                  key={range.id}
-                  className={`filter-btn ${selectedDateRange === range.id ? 'active' : ''}`}
-                  onClick={() => setSelectedDateRange(range.id)}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                >
-                  {range.label}
-                </motion.button>
-              ))}
-            </div>
-          </div>
+        <div className="flex gap-3 p-3 flex-wrap pr-4">
+          {['Report Type', 'Status', 'Date Range'].map((filter) => (
+            <button
+              key={filter}
+              className="flex h-8 shrink-0 items-center justify-center gap-x-2 rounded-lg bg-[#2b403d] pl-4 pr-2"
+            >
+              <p className="text-[#101817] text-sm font-medium leading-normal">{filter}</p>
+              <div className="text-[#101817]">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256">
+                  <path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z" />
+                </svg>
+              </div>
+            </button>
+          ))}
+        </div>
 
-          {/* Reports Table */}
-          <div className="reports-table-container">
-            <table className="reports-table">
+        <div className="px-4 py-3">
+          <div className="flex overflow-hidden rounded-lg border border-[#3d5c57] bg-[#141f1d]">
+            <table className="flex-1">
               <thead>
-                <tr>
-                  <th>Report Details</th>
-                  <th>Type</th>
-                  <th>Status</th>
-                  <th>Priority</th>
-                  <th>Date</th>
-                  <th>Actions</th>
+                <tr className="bg-[#1f2e2c]">
+                  <th className="px-4 py-3 text-left text-[#101817] w-[400px] text-sm font-medium leading-normal">Report ID</th>
+                  <th className="px-4 py-3 text-left text-[#101817] w-[400px] text-sm font-medium leading-normal">Report Type</th>
+                  <th className="px-4 py-3 text-left text-[#101817] w-[400px] text-sm font-medium leading-normal">Reported By</th>
+                  <th className="px-4 py-3 text-left text-[#101817] w-[400px] text-sm font-medium leading-normal">Reported Entity</th>
+                  <th className="px-4 py-3 text-left text-[#101817] w-[400px] text-sm font-medium leading-normal">Reason</th>
+                  <th className="px-4 py-3 text-left text-[#101817] w-60 text-sm font-medium leading-normal">Status</th>
+                  <th className="px-4 py-3 text-left text-[#101817] w-60 text-[#5c8a83] text-sm font-medium leading-normal">Actions</th>
                 </tr>
               </thead>
               <tbody>
-                <AnimatePresence>
-                  {filteredReports.map((report, index) => (
-                    <motion.tr
-                      key={report.id}
-                      className="report-row"
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -20 }}
-                      transition={{ duration: 0.3, delay: index * 0.1 }}
-                    >
-                      <td className="report-details">
-                        <div className="report-info">
-                          <div className="report-header">
-                            <span className="report-id">#{report.id}</span>
-                            <span className={`priority-badge ${getPriorityColor(report.priority)}`}>
-                              {report.priority.charAt(0).toUpperCase() + report.priority.slice(1)}
-                            </span>
-                          </div>
-                          <p className="report-description">{report.description}</p>
-                          <div className="report-users">
-                            <span className="reporter">Reporter: {report.reporter}</span>
-                            <span className="reported-user">Reported: {report.reportedUser}</span>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="report-type">
-                        <span className="type-badge">
-                          {getTypeLabel(report.type)}
-                        </span>
-                      </td>
-                      <td className="report-status">
-                        <span className={`status-badge ${getStatusColor(report.status)}`}>
-                          {report.status.charAt(0).toUpperCase() + report.status.slice(1)}
-                        </span>
-                      </td>
-                      <td className="report-priority">
-                        <span className={`priority-indicator ${getPriorityColor(report.priority)}`}>
-                          {report.priority.charAt(0).toUpperCase() + report.priority.slice(1)}
-                        </span>
-                      </td>
-                      <td className="report-date">{report.date}</td>
-                      <td className="report-actions">
-                        <div className="action-buttons">
-                          {report.status === 'pending' && (
-                            <motion.button
-                              className="action-btn investigate"
-                              onClick={() => handleReportAction(report.id, 'investigate')}
-                              whileHover={{ scale: 1.1 }}
-                              whileTap={{ scale: 0.9 }}
-                              title="Start Investigation"
-                            >
-                              🔍
-                            </motion.button>
-                          )}
-                          
-                          {report.status === 'investigating' && (
-                            <motion.button
-                              className="action-btn resolve"
-                              onClick={() => handleReportAction(report.id, 'resolve')}
-                              whileHover={{ scale: 1.1 }}
-                              whileTap={{ scale: 0.9 }}
-                              title="Resolve Report"
-                            >
-                              ✅
-                            </motion.button>
-                          )}
-                          
-                          <motion.button
-                            className="action-btn escalate"
-                            onClick={() => handleReportAction(report.id, 'escalate')}
-                            whileHover={{ scale: 1.1 }}
-                            whileTap={{ scale: 0.9 }}
-                            title="Escalate Report"
-                          >
-                            ⬆️
-                          </motion.button>
-                          
-                          <motion.button
-                            className="action-btn dismiss"
-                            onClick={() => handleReportAction(report.id, 'dismiss')}
-                            whileHover={{ scale: 1.1 }}
-                            whileTap={{ scale: 0.9 }}
-                            title="Dismiss Report"
-                          >
-                            ❌
-                          </motion.button>
-                        </div>
-                      </td>
-                    </motion.tr>
-                  ))}
-                </AnimatePresence>
+                {reports.map((report) => (
+                  <tr key={report.id} className="border-t border-t-[#3d5c57]">
+                    <td className="h-[72px] px-4 py-2 w-[400px] text-[#101817] text-sm font-normal leading-normal">
+                      {report.id}
+                    </td>
+                    <td className="h-[72px] px-4 py-2 w-[400px] text-[#5c8a83] text-sm font-normal leading-normal">
+                      {report.type}
+                    </td>
+                    <td className="h-[72px] px-4 py-2 w-[400px] text-[#5c8a83] text-sm font-normal leading-normal">
+                      {report.reportedBy}
+                    </td>
+                    <td className="h-[72px] px-4 py-2 w-[400px] text-[#5c8a83] text-sm font-normal leading-normal">
+                      {report.reportedEntity}
+                    </td>
+                    <td className="h-[72px] px-4 py-2 w-[400px] text-[#5c8a83] text-sm font-normal leading-normal">
+                      {report.reason}
+                    </td>
+                    <td className="h-[72px] px-4 py-2 w-60 text-sm font-normal leading-normal">
+                      <button className="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-8 px-4 bg-[#2b403d] text-[#101817] text-sm font-medium leading-normal w-full">
+                        <span className="truncate capitalize">{report.status.replace('_', ' ')}</span>
+                      </button>
+                    </td>
+                    <td className="h-[72px] px-4 py-2 w-60 text-[#5c8a83] text-sm font-bold leading-normal tracking-[0.015em]">
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => handleReportAction(report.id, 'view')}
+                          className="text-[#5c8a83] hover:text-[#101817]"
+                        >
+                          View
+                        </button>
+                        <span>|</span>
+                        <button
+                          onClick={() => handleReportAction(report.id, 'approve')}
+                          className="text-[#5c8a83] hover:text-[#101817]"
+                        >
+                          Approve
+                        </button>
+                        <span>|</span>
+                        <button
+                          onClick={() => handleReportAction(report.id, 'dismiss')}
+                          className="text-[#5c8a83] hover:text-[#101817]"
+                        >
+                          Dismiss
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
+        </div>
 
-          {/* Pagination */}
-          <div className="pagination">
-            <button className="pagination-btn" disabled>← Previous</button>
-            <div className="pagination-numbers">
-              <span className="pagination-number active">1</span>
-              <span className="pagination-number">2</span>
-              <span className="pagination-number">3</span>
-              <span className="pagination-dots">...</span>
-              <span className="pagination-number">8</span>
+        <div className="flex items-center justify-center p-4">
+          <button className="flex size-10 items-center justify-center">
+            <div className="text-[#101817]">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256">
+                <path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z" />
+              </svg>
             </div>
-            <button className="pagination-btn">Next →</button>
+          </button>
+          {[1, 2, 3, 4, 5].map((page) => (
+            <button
+              key={page}
+              className={`text-sm ${
+                page === 1
+                  ? 'font-bold bg-[#2b403d]'
+                  : 'font-normal'
+              } leading-normal flex size-10 items-center justify-center text-[#101817] rounded-full`}
+            >
+              {page}
+            </button>
+          ))}
+          <button className="flex size-10 items-center justify-center">
+            <div className="text-[#101817]">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256">
+                <path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z" />
+              </svg>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <div className="layout-content-container flex flex-col w-[360px]">
+        <div className="p-4">
+          <div className="flex items-stretch justify-between gap-4 rounded-lg">
+            <div className="flex flex-[2_2_0px] flex-col gap-4">
+              <div className="flex flex-col gap-1">
+                <p className="text-[#101817] text-base font-bold leading-tight">Quick Stats</p>
+                <p className="text-[#5c8a83] text-sm font-normal leading-normal">
+                  Overview of reports and moderation actions.
+                </p>
+              </div>
+              <button
+                onClick={handleViewFullReport}
+                className="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-8 px-4 flex-row-reverse bg-[#2b403d] text-[#101817] text-sm font-medium leading-normal w-fit"
+              >
+                <span className="truncate">View Full Report</span>
+              </button>
+            </div>
+            <div
+              className="w-full bg-center bg-no-repeat aspect-video bg-cover rounded-lg flex-1"
+              style={{
+                backgroundImage: `url("https://example.com/stats-bg.jpg")`
+              }}
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-4 p-4">
+          <div className="flex min-w-[158px] flex-1 flex-col gap-2 rounded-lg p-6 bg-[#2b403d]">
+            <p className="text-[#101817] text-base font-medium leading-normal">Total Reports</p>
+            <p className="text-[#101817] tracking-light text-2xl font-bold leading-tight">
+              {stats.totalReports}
+            </p>
+          </div>
+          <div className="flex min-w-[158px] flex-1 flex-col gap-2 rounded-lg p-6 bg-[#2b403d]">
+            <p className="text-[#101817] text-base font-medium leading-normal">Pending Actions</p>
+            <p className="text-[#101817] tracking-light text-2xl font-bold leading-tight">
+              {stats.pendingActions}
+            </p>
+          </div>
+          <div className="flex min-w-[158px] flex-1 flex-col gap-2 rounded-lg p-6 bg-[#2b403d]">
+            <p className="text-[#101817] text-base font-medium leading-normal">Resolved Cases</p>
+            <p className="text-[#101817] tracking-light text-2xl font-bold leading-tight">
+              {stats.resolvedCases}
+            </p>
           </div>
         </div>
       </div>
