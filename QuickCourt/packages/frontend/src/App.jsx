@@ -1,6 +1,5 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
 import { ThemeProvider } from './contexts/ThemeContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -24,70 +23,36 @@ import FacilityManagement from './pages/FacilityManagement';
 // Import global styles
 import './styles/global.css';
 
-// Page transition variants
-const pageVariants = {
-  initial: {
-    opacity: 0,
-    y: 20,
-    scale: 0.98
-  },
-  in: {
-    opacity: 1,
-    y: 0,
-    scale: 1
-  },
-  out: {
-    opacity: 0,
-    y: -20,
-    scale: 1.02
-  }
-};
-
-const pageTransition = {
-  type: "tween",
-  ease: "anticipate",
-  duration: 0.4
-};
-
-// Special transition for landing page
-const landingPageVariants = {
-  initial: {
-    opacity: 0,
-    scale: 0.95
-  },
-  in: {
-    opacity: 1,
-    scale: 1
-  },
-  out: {
-    opacity: 0,
-    scale: 1.05
-  }
-};
-
-const landingPageTransition = {
-  type: "tween",
-  ease: "easeInOut",
-  duration: 0.6
-};
-
-// Page wrapper component with transitions
-const PageTransition = ({ children, className = "", isLandingPage = false }) => {
-  const variants = isLandingPage ? landingPageVariants : pageVariants;
-  const transition = isLandingPage ? landingPageTransition : pageTransition;
-  
+// Loading component
+const LoadingSpinner = () => {
   return (
-    <motion.div
-      initial="initial"
-      animate="in"
-      exit="out"
-      variants={variants}
-      transition={transition}
-      className={`w-full ${className}`}
-    >
-      {children}
-    </motion.div>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-white dark:bg-gray-900 bg-opacity-80 dark:bg-opacity-80 backdrop-blur-sm">
+      <div className="flex flex-col items-center space-y-4">
+        <div className="relative">
+          <div className="w-16 h-16 border-4 border-gray-200 dark:border-gray-700 rounded-full"></div>
+          <div className="absolute top-0 left-0 w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+        </div>
+        <p className="text-gray-600 dark:text-gray-400 font-medium">Loading...</p>
+      </div>
+    </div>
   );
+};
+
+// Custom hook for loading state
+const usePageLoading = () => {
+  const [isLoading, setIsLoading] = useState(false);
+  const location = useLocation();
+
+  useEffect(() => {
+    setIsLoading(true);
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+    }, 300); // Adjust loading time as needed
+
+    return () => clearTimeout(timer);
+  }, [location.pathname]);
+
+  return isLoading;
 };
 
 // Component to conditionally render navbar and footer
@@ -107,97 +72,39 @@ const ConditionalLayout = () => {
   );
 };
 
-// Routes wrapper component
-const AnimatedRoutes = () => {
-  const location = useLocation();
-  
+// Main content component with loading
+const MainContent = () => {
+  const isLoading = usePageLoading();
+
+  if (isLoading) {
+    return <LoadingSpinner />;
+  }
+
   return (
-    <AnimatePresence mode="wait" initial={false}>
-      <Routes location={location} key={location.pathname}>
-        {/* Public Routes */}
-        <Route path="/" element={
-          <PageTransition isLandingPage={true}>
-            <LandingPage />
-          </PageTransition>
-        } />
-        <Route path="/dashboard" element={
-          <PageTransition>
-            <Home />
-          </PageTransition>
-        } />
-        <Route path="/discover" element={
-          <PageTransition>
-            <Discover />
-          </PageTransition>
-        } />
-        <Route path="/login" element={
-          <PageTransition>
-            <Login />
-          </PageTransition>
-        } />
-        <Route path="/signup" element={
-          <PageTransition>
-            <SignUp />
-          </PageTransition>
-        } />
-        <Route path="/about" element={
-          <PageTransition>
-            <AboutUs />
-          </PageTransition>
-        } />
-        
-        {/* Protected Routes */}
-        <Route path="/booking/:venueId?" element={
-          <PageTransition>
-            <Booking />
-          </PageTransition>
-        } />
-        <Route path="/profile" element={
-          <PageTransition>
-            <Profile />
-          </PageTransition>
-        } />
-        <Route path="/profile/edit" element={
-          <PageTransition>
-            <EditProfile />
-          </PageTransition>
-        } />
-        <Route path="/venues" element={
-          <PageTransition>
-            <Venues />
-          </PageTransition>
-        } />
-        <Route path="/venue/:id" element={
-          <PageTransition>
-            <VenueDetails />
-          </PageTransition>
-        } />
-        <Route path="/verification" element={
-          <PageTransition>
-            <Verification />
-          </PageTransition>
-        } />
-        
-        {/* Facility Owner Routes */}
-        <Route path="/facility/dashboard" element={
-          <PageTransition>
-            <FacilityOwnerDashboard />
-          </PageTransition>
-        } />
-        <Route path="/facility/management" element={
-          <PageTransition>
-            <FacilityManagement />
-          </PageTransition>
-        } />
-        
-        {/* Catch-all route for 404 */}
-        <Route path="*" element={
-          <PageTransition>
-            <Home />
-          </PageTransition>
-        } />
-      </Routes>
-    </AnimatePresence>
+    <Routes>
+      {/* Public Routes */}
+      <Route path="/" element={<LandingPage />} />
+      <Route path="/dashboard" element={<Home />} />
+      <Route path="/discover" element={<Discover />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/signup" element={<SignUp />} />
+      <Route path="/about" element={<AboutUs />} />
+      
+      {/* Protected Routes */}
+      <Route path="/booking/:venueId?" element={<Booking />} />
+      <Route path="/profile" element={<Profile />} />
+      <Route path="/profile/edit" element={<EditProfile />} />
+      <Route path="/venues" element={<Venues />} />
+      <Route path="/venue/:id" element={<VenueDetails />} />
+      <Route path="/verification" element={<Verification />} />
+      
+      {/* Facility Owner Routes */}
+      <Route path="/facility/dashboard" element={<FacilityOwnerDashboard />} />
+      <Route path="/facility/management" element={<FacilityManagement />} />
+      
+      {/* Catch-all route for 404 */}
+      <Route path="*" element={<Home />} />
+    </Routes>
   );
 };
 
@@ -208,7 +115,7 @@ function App() {
         <div className="App">
           <ConditionalLayout />
           <main className="main-content">
-            <AnimatedRoutes />
+            <MainContent />
           </main>
         </div>
       </Router>
