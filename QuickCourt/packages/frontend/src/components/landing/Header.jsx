@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { useLandingTheme } from '../../contexts/LandingThemeContext';
+import { useTheme } from '../../contexts/ThemeContext';
 import SvgLogo from './icons/SvgLogo';
 import { SvgMenu, SvgClose } from './icons/SvgSocial';
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { isDark, toggleTheme } = useLandingTheme();
+  const { isDark, toggleTheme } = useTheme();
 
   // Navigation links data
   const navigationLinks = [

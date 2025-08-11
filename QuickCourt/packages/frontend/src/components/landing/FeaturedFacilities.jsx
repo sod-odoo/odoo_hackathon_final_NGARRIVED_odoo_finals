@@ -1,11 +1,13 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { useLandingTheme } from '../../contexts/LandingThemeContext';
+import { Link } from 'react-router-dom';
+import { useTheme } from '../../contexts/ThemeContext';
 import StarRating from './StarRating';
+import SvgStar from './icons/SvgStar';
 import SvgLocation from './icons/SvgLocation';
 
 const FeaturedFacilities = () => {
-  const { isDark } = useLandingTheme();
+  const { isDark } = useTheme();
 
   // Animation variants
   const containerVariants = {

@@ -1,10 +1,11 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { useLandingTheme } from '../../contexts/LandingThemeContext';
+import { Link } from 'react-router-dom';
+import { useTheme } from '../../contexts/ThemeContext';
+import SvgLogo from './icons/SvgLogo';
 
 const CallToAction = () => {
-  const { isDark } = useLandingTheme();
+  const { isDark } = useTheme();
 
   // Animation variants
   const containerVariants = {

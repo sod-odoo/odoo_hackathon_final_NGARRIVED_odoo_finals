@@ -1,13 +1,13 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { useLandingTheme } from '../../contexts/LandingThemeContext';
+import { useTheme } from '../../contexts/ThemeContext';
 import SvgSearch from './icons/SvgSearch';
 import SvgCalendar from './icons/SvgCalendar';
 import SvgPlay from './icons/SvgPlay';
 import SvgConnect from './icons/SvgConnect';
 
 const HowItWorks = () => {
-  const { isDark } = useLandingTheme();
+  const { isDark } = useTheme();
   
   // Animation variants
   const containerVariants = {

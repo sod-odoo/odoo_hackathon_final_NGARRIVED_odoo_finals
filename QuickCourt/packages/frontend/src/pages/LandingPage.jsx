@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import Lenis from 'lenis';
-import { LandingThemeProvider, useLandingTheme } from '../contexts/LandingThemeContext';
+import { useTheme } from '../contexts/ThemeContext';
 import Header from '../components/landing/Header';
 import Hero from '../components/landing/Hero';
 import HowItWorks from '../components/landing/HowItWorks';
@@ -11,7 +11,7 @@ import CallToAction from '../components/landing/CallToAction';
 import Footer from '../components/landing/Footer';
 
 const LandingContent = () => {
-  const { isDark } = useLandingTheme();
+  const { isDark } = useTheme();
 
   useEffect(() => {
     // Initialize Lenis smooth scrolling
@@ -80,11 +80,7 @@ const LandingContent = () => {
 };
 
 const LandingPage = () => {
-  return (
-    <LandingThemeProvider>
-      <LandingContent />
-    </LandingThemeProvider>
-  );
+  return <LandingContent />;
 };
 
 export default LandingPage;
