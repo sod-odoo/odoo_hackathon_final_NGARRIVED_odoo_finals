@@ -28,8 +28,32 @@ const VenueDetails = () => {
     return (
       <div className={`min-h-screen flex items-center justify-center ${isDark ? 'bg-gray-900' : 'bg-gray-50'}`}>
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className={`${isDark ? 'text-gray-300' : 'text-gray-600'}`}>Loading venue details...</p>
+          <div className="relative mb-6">
+            {/* Court/venue themed loading animation */}
+            <div className="w-20 h-20 border-4 border-gray-200 dark:border-gray-700 rounded-lg mx-auto"></div>
+            <div className="absolute top-0 left-1/2 transform -translate-x-1/2 w-20 h-20 border-4 border-primary border-t-transparent border-r-transparent rounded-lg animate-spin"></div>
+            <div className="absolute top-1 left-1/2 transform -translate-x-1/2 w-18 h-18 border-2 border-secondary border-b-transparent border-l-transparent rounded-lg animate-spin" style={{ animationDirection: 'reverse', animationDuration: '2s' }}></div>
+            {/* Court icon */}
+            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+              <svg className="w-6 h-6 text-primary animate-pulse" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+              </svg>
+            </div>
+          </div>
+          <div className="space-y-3">
+            <p className={`text-xl font-semibold ${isDark ? 'text-gray-200' : 'text-gray-800'}`}>
+              Loading venue details...
+            </p>
+            <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+              Fetching court information, amenities, and availability
+            </p>
+            {/* Skeleton loading bars */}
+            <div className="space-y-2 mt-6">
+              <div className={`h-2 rounded-full animate-pulse ${isDark ? 'bg-gray-700' : 'bg-gray-300'} mx-auto`} style={{ width: '60%' }}></div>
+              <div className={`h-2 rounded-full animate-pulse ${isDark ? 'bg-gray-700' : 'bg-gray-300'} mx-auto`} style={{ width: '80%' }}></div>
+              <div className={`h-2 rounded-full animate-pulse ${isDark ? 'bg-gray-700' : 'bg-gray-300'} mx-auto`} style={{ width: '40%' }}></div>
+            </div>
+          </div>
         </div>
       </div>
     );

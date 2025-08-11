@@ -27,69 +27,182 @@ import OwnerProfile from './pages/OwnerProfile';
 // Import global styles
 import './styles/global.css';
 
-// Loading component
-const LoadingSpinner = () => {
+// Sports-themed Loading component with theme consistency
+const LoadingSpinner = ({ progress = 80 }) => {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-white dark:bg-gray-900 loading-fade-in">
-      <div className="flex flex-col items-center space-y-6">
-        {/* QuickCourt Logo */}
-        <div className="flex items-center space-x-3 mb-4">
-          <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
-            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-6 h-6 text-white">
-              <path
-                d="M24 45.8096C19.6865 45.8096 15.4698 44.5305 11.8832 42.134C8.29667 39.7376 5.50128 36.3314 3.85056 32.3462C2.19985 28.361 1.76794 23.9758 2.60947 19.7452C3.451 15.5145 5.52816 11.6284 8.57829 8.5783C11.6284 5.52817 15.5145 3.45101 19.7452 2.60948C23.9758 1.76795 28.361 2.19986 32.3462 3.85057C36.3314 5.50129 39.7376 8.29668 42.134 11.8833C44.5305 15.4698 45.8096 19.6865 45.8096 24L24 24L24 45.8096Z"
-                fill="currentColor"
-              />
-            </svg>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-white dark:bg-dark loading-fade-in overflow-hidden">
+      <div className="flex flex-col items-center space-y-4 max-w-sm w-full px-4">
+        {/* Brand Name with Theme Colors */}
+        <div className="text-center mb-2">
+          <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent font-lexend mb-1 animate-pulse">
+            QuickCourt
+          </h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400">Sports Booking Platform</p>
+        </div>
+
+        {/* Basketball Animation with Theme Colors */}
+        <div className="relative w-24 h-24 mb-4">
+          {/* Basketball Court Ground */}
+          <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-16 h-1 bg-secondary/40 dark:bg-secondary/20 rounded-full"></div>
+          
+          {/* Bouncing Basketball with Theme Integration */}
+          <div className="absolute left-1/2 transform -translate-x-1/2 animate-basketball-bounce">
+            <div className="w-8 h-8 bg-gradient-to-br from-primary to-secondary rounded-full relative shadow-md">
+              {/* Basketball lines using theme colors */}
+              <div className="absolute inset-0 rounded-full">
+                {/* Vertical line */}
+                <div className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-white/30 transform -translate-x-1/2"></div>
+                {/* Horizontal line */}
+                <div className="absolute top-1/2 left-0 right-0 h-0.5 bg-white/30 transform -translate-y-1/2"></div>
+                {/* Curved lines */}
+                <div className="absolute inset-1 border border-white/20 rounded-full"></div>
+                <div className="absolute inset-2 border border-white/10 rounded-full"></div>
+              </div>
+            </div>
           </div>
-          <span className="text-2xl font-bold text-gray-900 dark:text-white font-lexend">QuickCourt</span>
         </div>
 
-        {/* Spinning loader */}
-        <div className="relative">
-          <div className="w-12 h-12 border-4 border-gray-200 dark:border-gray-700 rounded-full"></div>
-          <div className="absolute top-0 left-0 w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+        {/* Sports Equipment Animation with Theme Colors */}
+        <div className="flex justify-center space-x-3 mb-3">
+          <div className="animate-sports-float">
+            <div className="w-5 h-5 bg-gradient-to-br from-primary to-secondary rounded-full relative shadow-sm">
+              {/* Themed sports ball */}
+              <div className="absolute inset-0 rounded-full">
+                <div className="absolute top-0 left-1/2 bottom-0 w-0.5 bg-white/40 transform -translate-x-1/2"></div>
+                <div className="absolute top-1/2 left-0 right-0 h-0.5 bg-white/40 transform -translate-y-1/2 rounded-full"></div>
+              </div>
+            </div>
+          </div>
+          <div className="animate-sports-float" style={{ animationDelay: '0.3s' }}>
+            <div className="w-5 h-5 bg-gradient-to-br from-secondary to-primary rounded-full relative shadow-sm">
+              {/* Themed sports ball */}
+              <div className="absolute inset-0.5 border border-white/30 rounded-full"></div>
+              <div className="absolute top-1 left-1 w-1 h-1 bg-white/50 rounded-full"></div>
+              <div className="absolute bottom-1 right-1 w-1 h-1 bg-white/50 rounded-full"></div>
+            </div>
+          </div>
+          <div className="animate-sports-float" style={{ animationDelay: '0.6s' }}>
+            <div className="w-5 h-5 bg-gradient-to-br from-primary/80 to-secondary/80 rounded-full relative shadow-sm">
+              {/* Themed sports ball */}
+              <div className="absolute top-0 left-1/2 bottom-0 w-0.5 bg-white/40 transform -translate-x-1/2"></div>
+              <div className="absolute inset-0.5 border border-white/25 rounded-full"></div>
+            </div>
+          </div>
         </div>
 
-        {/* Loading text */}
+        {/* Progress Bar with Theme Colors */}
+        <div className="w-full max-w-xs">
+          <div className="flex justify-between items-center mb-1.5">
+            <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Loading Courts...</span>
+            <span className="text-sm text-primary font-bold">{Math.round(progress)}%</span>
+          </div>
+          <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 overflow-hidden shadow-inner">
+            <div 
+              className="bg-gradient-to-r from-primary via-secondary to-primary h-2 rounded-full transition-all duration-500 ease-out animate-progress-shine shadow-sm"
+              style={{ width: `${progress}%` }}
+            ></div>
+          </div>
+        </div>
+
+        {/* Dynamic Sports Messages */}
         <div className="text-center">
-          <p className="text-gray-600 dark:text-gray-400 font-medium">Loading your experience...</p>
-          <p className="text-sm text-gray-500 dark:text-gray-500 mt-1">Please wait a moment</p>
+          <p className="text-gray-700 dark:text-gray-200 font-semibold text-lg mb-1">
+            {progress < 25 ? 'Setting up the court...' :
+             progress < 50 ? 'Warming up players...' :
+             progress < 75 ? 'Preparing game rules...' :
+             progress < 95 ? 'Final whistle approaching...' :
+             'Game ready!'}
+          </p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            {progress < 25 ? 'Arranging sports equipment and venues' :
+             progress < 50 ? 'Loading player profiles and preferences' :
+             progress < 75 ? 'Setting up booking system and schedules' :
+             progress < 95 ? 'Finalizing your sports experience' :
+             'Welcome to QuickCourt!'}
+          </p>
         </div>
 
-        {/* Loading dots animation */}
-        <div className="flex space-x-1">
-          <div className="w-2 h-2 bg-primary rounded-full animate-pulse"></div>
-          <div className="w-2 h-2 bg-primary rounded-full animate-pulse" style={{ animationDelay: '0.2s' }}></div>
-          <div className="w-2 h-2 bg-primary rounded-full animate-pulse" style={{ animationDelay: '0.4s' }}></div>
+        {/* Sport Icons with Theme Integration */}
+        <div className="flex space-x-1.5 mt-2">
+          <div className="w-6 h-6 bg-primary/10 dark:bg-primary/20 rounded-full flex items-center justify-center animate-bounce">
+            <span className="text-sm">🏀</span>
+          </div>
+          <div className="w-6 h-6 bg-secondary/10 dark:bg-secondary/20 rounded-full flex items-center justify-center animate-bounce" style={{ animationDelay: '0.2s' }}>
+            <span className="text-sm">🏸</span>
+          </div>
+          <div className="w-6 h-6 bg-primary/10 dark:bg-primary/20 rounded-full flex items-center justify-center animate-bounce" style={{ animationDelay: '0.4s' }}>
+            <span className="text-sm">⚽</span>
+          </div>
+          <div className="w-6 h-6 bg-secondary/10 dark:bg-secondary/20 rounded-full flex items-center justify-center animate-bounce" style={{ animationDelay: '0.6s' }}>
+            <span className="text-sm">🎾</span>
+          </div>
+          <div className="w-6 h-6 bg-primary/10 dark:bg-primary/20 rounded-full flex items-center justify-center animate-bounce" style={{ animationDelay: '0.8s' }}>
+            <span className="text-sm">🏐</span>
+          </div>
+        </div>
+
+        {/* Subtle Loading Indicator */}
+        <div className="flex space-x-1 mt-4">
+          <div className="w-2 h-2 bg-primary rounded-full animate-bounce"></div>
+          <div className="w-2 h-2 bg-secondary rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
+          <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+          <div className="w-2 h-2 bg-secondary rounded-full animate-bounce" style={{ animationDelay: '0.3s' }}></div>
         </div>
       </div>
     </div>
   );
 };
 
-// Custom hook for loading state
+// Custom hook for loading state with progress
 const usePageLoading = () => {
   const [isLoading, setIsLoading] = useState(false);
+  const [progress, setProgress] = useState(0);
   const location = useLocation();
 
   useEffect(() => {
     setIsLoading(true);
+    setProgress(0);
     
-    // Simulate loading time (in real app, this would be based on actual loading)
-    const minLoadingTime = 500; // Minimum loading time
-    const maxLoadingTime = 1000; // Maximum loading time
+    // Prevent scrolling during loading
+    document.body.classList.remove('loading-complete');
+    document.documentElement.classList.remove('loading-complete');
     
-    const loadingTime = Math.random() * (maxLoadingTime - minLoadingTime) + minLoadingTime;
+    // Simulate realistic loading with progress updates
+    const totalTime = 1500; // Total loading time
+    const progressInterval = 50; // Update every 50ms
+    const progressStep = 100 / (totalTime / progressInterval);
     
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, loadingTime);
+    let currentProgress = 0;
+    const interval = setInterval(() => {
+      currentProgress += progressStep + Math.random() * 5; // Add some randomness
+      
+      if (currentProgress >= 100) {
+        currentProgress = 100;
+        setProgress(100);
+        clearInterval(interval);
+        
+        // Small delay after reaching 100% before hiding
+        setTimeout(() => {
+          setIsLoading(false);
+          setProgress(0);
+          // Restore scrolling
+          document.body.classList.add('loading-complete');
+          document.documentElement.classList.add('loading-complete');
+        }, 200);
+      } else {
+        setProgress(Math.min(currentProgress, 95)); // Cap at 95% until complete
+      }
+    }, progressInterval);
 
-    return () => clearTimeout(timer);
+    return () => {
+      clearInterval(interval);
+      // Ensure scrolling is restored if component unmounts
+      document.body.classList.add('loading-complete');
+      document.documentElement.classList.add('loading-complete');
+    };
   }, [location.pathname]);
 
-  return isLoading;
+  return { isLoading, progress };
 };
 
 // Component to conditionally render navbar and footer
@@ -111,10 +224,10 @@ const ConditionalLayout = () => {
 
 // Main content component with loading
 const MainContent = () => {
-  const isLoading = usePageLoading();
+  const { isLoading, progress } = usePageLoading();
 
   if (isLoading) {
-    return <LoadingSpinner />;
+    return <LoadingSpinner progress={progress} />;
   }
 
   return (
@@ -150,6 +263,12 @@ const MainContent = () => {
 };
 
 function App() {
+  // Initialize scrolling state on app load
+  useEffect(() => {
+    document.body.classList.add('loading-complete');
+    document.documentElement.classList.add('loading-complete');
+  }, []);
+
   return (
     <ThemeProvider>
       <Router>

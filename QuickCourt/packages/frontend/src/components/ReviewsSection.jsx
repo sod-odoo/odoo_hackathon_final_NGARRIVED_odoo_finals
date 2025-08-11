@@ -295,7 +295,7 @@ const ReviewsSection = ({
       {/* Empty State */}
       {reviews.length === 0 && (
         <div className="text-center py-8">
-          <div className={`text-6xl mb-4 ${isDark ? 'text-gray-700' : 'text-gray-300'}`}>
+          <div className={`text-6xl mb-4 animate-pulse ${isDark ? 'text-gray-700' : 'text-gray-300'}`}>
             ⭐
           </div>
           <h4 className={`text-lg font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
@@ -307,7 +307,7 @@ const ReviewsSection = ({
           {showAddReview && (
             <button
               onClick={() => setShowAddForm(true)}
-              className="btn btn-primary mt-4"
+              className="btn btn-primary mt-4 transform hover:scale-105"
             >
               Write the First Review
             </button>

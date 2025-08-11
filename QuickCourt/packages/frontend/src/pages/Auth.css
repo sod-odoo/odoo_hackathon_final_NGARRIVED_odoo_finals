@@ -326,6 +326,17 @@
   border-top-color: transparent;
 }
 
+.auth-submit.disabled {
+  background-color: #9ca3af;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.auth-submit.disabled:hover {
+  background-color: #9ca3af;
+  transform: none;
+}
+
 /* Auth Divider */
 .auth-divider {
   position: relative;
@@ -483,4 +494,275 @@
 
 .form-input.success:focus {
   box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.1);
+}
+
+.success-message {
+  font-size: 14px;
+  color: #22c55e;
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+/* Password Strength Indicator */
+.password-strength-indicator {
+  margin-top: 12px;
+}
+
+.strength-bar-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.strength-bar {
+  flex: 1;
+  height: 6px;
+  background-color: #e5e7eb;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.dark .strength-bar {
+  background-color: #374151;
+}
+
+.strength-fill {
+  height: 100%;
+  transition: width 0.3s ease;
+}
+
+.strength-label {
+  font-size: 12px;
+  font-weight: 600;
+  min-width: 50px;
+  text-align: right;
+}
+
+.requirements-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.requirement-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.requirement-item.met {
+  color: #10b981;
+}
+
+.requirement-item.unmet {
+  color: #6b7280;
+}
+
+.dark .requirement-item.unmet {
+  color: #9ca3af;
+}
+
+.requirement-icon {
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.requirement-text {
+  flex: 1;
+}
+
+/* Demo Credentials Section */
+.demo-credentials {
+  margin-top: 24px;
+  padding: 20px;
+  border-radius: 12px;
+  background: rgba(103, 204, 189, 0.05);
+  border: 1px solid rgba(103, 204, 189, 0.2);
+}
+
+.demo-subtitle {
+  text-align: center;
+  margin: 0 0 16px 0;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.light .demo-subtitle {
+  color: #6b7280;
+}
+
+.dark .demo-subtitle {
+  color: #9ca3af;
+}
+
+.light .demo-credentials {
+  background: rgba(103, 204, 189, 0.05);
+  border-color: rgba(103, 204, 189, 0.2);
+}
+
+.dark .demo-credentials {
+  background: rgba(103, 204, 189, 0.1);
+  border-color: rgba(103, 204, 189, 0.3);
+}
+
+.demo-title {
+  text-align: center;
+  margin: 0 0 16px 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.light .demo-title {
+  color: #2d4a45;
+}
+
+.dark .demo-title {
+  color: #67ccbd;
+}
+
+.demo-accounts {
+  display: grid;
+  gap: 16px;
+}
+
+.demo-account {
+  padding: 16px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(103, 204, 189, 0.2);
+}
+
+.light .demo-account {
+  background: rgba(255, 255, 255, 0.8);
+  border-color: rgba(103, 204, 189, 0.2);
+}
+
+.dark .demo-account {
+  background: rgba(31, 41, 55, 0.8);
+  border-color: rgba(103, 204, 189, 0.3);
+}
+
+.demo-account h4 {
+  margin: 0 0 12px 0;
+  font-size: 16px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.light .demo-account h4 {
+  color: #2d4a45;
+}
+
+.dark .demo-account h4 {
+  color: #67ccbd;
+}
+
+.demo-details {
+  margin-bottom: 12px;
+}
+
+.demo-details p {
+  margin: 4px 0;
+  font-size: 14px;
+  font-family: 'Courier New', monospace;
+}
+
+.light .demo-details p {
+  color: #4a5568;
+}
+
+.dark .demo-details p {
+  color: #d1d5db;
+}
+
+.demo-details strong {
+  color: #67ccbd;
+  font-weight: 600;
+}
+
+.role-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.role-badge.customer {
+  background: rgba(59, 130, 246, 0.1);
+  color: #3b82f6;
+  border: 1px solid rgba(59, 130, 246, 0.2);
+}
+
+.role-badge.facility {
+  background: rgba(16, 185, 129, 0.1);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.role-badge.admin {
+  background: rgba(245, 158, 11, 0.1);
+  color: #f59e0b;
+  border: 1px solid rgba(245, 158, 11, 0.2);
+}
+
+.demo-btn {
+  width: 100%;
+  padding: 8px 16px;
+  background: #67ccbd;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.demo-btn:hover {
+  background: #5bb8a9;
+  transform: translateY(-1px);
+}
+
+.demo-btn:active {
+  transform: translateY(0);
+}
+
+.demo-btn.loading {
+  background: #9ca3af;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.demo-btn:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+/* Responsive adjustments for demo section */
+@media (max-width: 640px) {
+  .demo-credentials {
+    margin-top: 20px;
+    padding: 16px;
+  }
+  
+  .demo-accounts {
+    gap: 12px;
+  }
+  
+  .demo-account {
+    padding: 12px;
+  }
+  
+  .demo-title {
+    font-size: 16px;
+  }
 }
