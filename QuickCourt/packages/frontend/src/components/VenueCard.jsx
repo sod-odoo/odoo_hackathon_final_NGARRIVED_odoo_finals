@@ -78,20 +78,20 @@ const VenueCard = ({ venue }) => {
         <div className="venue-content">
           <div className="venue-header">
             <h3 className="venue-name">{venue.name}</h3>
-                      <div className="venue-location">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
-            </svg>
-            <span>{venue.location || venue.shortLocation}</span>
-          </div>
+            <div className="venue-location">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+              </svg>
+              <span>{venue.shortLocation}</span>
+            </div>
           </div>
 
           <div className="venue-rating">
             <div className="stars">
-              {renderStars(venue.rating || 0)}
+              {renderStars(venue.rating)}
             </div>
             <span className="rating-text">
-              {venue.rating || 0} ({venue.review_count || 0} reviews)
+              {venue.rating} ({venue.reviewCount} reviews)
             </span>
           </div>
 
@@ -105,7 +105,7 @@ const VenueCard = ({ venue }) => {
           <div className="venue-footer">
             <div className="price">
               <span className="price-label">Starting from</span>
-              <span className="price-amount">${venue.starting_price || venue.startingPrice}/hr</span>
+              <span className="price-amount">${venue.startingPrice}/hr</span>
             </div>
             <button className="book-now-btn">
               Book Now

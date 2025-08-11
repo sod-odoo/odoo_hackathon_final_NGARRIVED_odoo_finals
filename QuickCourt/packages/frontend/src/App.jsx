@@ -1,17 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { ThemeProvider } from './contexts/ThemeContext';
-import { AuthProvider } from './contexts/AuthContext';
 import Navbar from './components/Navbar';
 import CustomerNavbar from './components/CustomerNavbar';
 import Footer from './components/Footer';
-import ProtectedRoute, { 
-  UserRoute, 
-  FacilityOwnerRoute, 
-  AdminRoute, 
-  OwnerOrAdminRoute,
-  PublicRoute 
-} from './components/ProtectedRoute';
 
 // Import all page components
 import LandingPage from './pages/LandingPage';
@@ -32,7 +24,11 @@ import FacilityOwnerDashboard from './pages/FacilityOwnerDashboard';
 import FacilityManagement from './pages/FacilityManagement';
 import FacilityBookings from './pages/FacilityBookings';
 import OwnerProfile from './pages/OwnerProfile';
-import GoogleOAuthCallback from './components/GoogleOAuthCallback';
+import Bookings from './pages/Bookings'; // Added import for Bookings page
+import AdminLayout from './components/admin/AdminLayout'; // Added import for AdminLayout
+import AdminDashboard from './pages/admin/AdminDashboard'; // Added import for AdminDashboard
+import FacilityApproval from './pages/admin/FacilityApproval'; // Added import for FacilityApproval
+import UserManagement from './pages/admin/UserManagement'; // Added import for UserManagement
 
 // Import global styles
 import './styles/global.css';
@@ -343,89 +339,28 @@ const MainContent = () => {
     <Routes>
       {/* Public Routes */}
       <Route path="/" element={<LandingPage />} />
+      <Route path="/dashboard" element={<Home />} />
       <Route path="/discover" element={<Discover />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/signup" element={<SignUp />} />
       <Route path="/about" element={<AboutUs />} />
       
-      {/* Auth Routes */}
-      <Route path="/login" element={
-        <PublicRoute redirectAuthenticated={true}>
-          <Login />
-        </PublicRoute>
-      } />
-      <Route path="/signup" element={
-        <PublicRoute redirectAuthenticated={true}>
-          <SignUp />
-        </PublicRoute>
-      } />
-      <Route path="/verification" element={<Verification />} />
-      
-      {/* Google OAuth Callback Route */}
-      <Route path="/auth/google/callback" element={<GoogleOAuthCallback />} />
-      
-      {/* Public Venue Routes */}
+      {/* Protected Routes */}
+      <Route path="/booking/:venueId?" element={<Booking />} />
+      <Route path="/booking-confirmation/:bookingId" element={<BookingConfirmation />} />
+      <Route path="/bookings" element={<Bookings />} />
+      <Route path="/profile" element={<Profile />} />
+      <Route path="/profile/edit" element={<EditProfile />} />
       <Route path="/venues" element={<Venues />} />
       <Route path="/venue/:id" element={<VenueDetails />} />
-      
-      {/* Protected User Routes */}
-      <Route path="/dashboard" element={
-        <UserRoute>
-          <Home />
-        </UserRoute>
-      } />
-      <Route path="/booking/:venueId?" element={
-        <UserRoute>
-          <Booking />
-        </UserRoute>
-      } />
-      <Route path="/booking-confirmation/:bookingId" element={
-        <UserRoute>
-          <BookingConfirmation />
-        </UserRoute>
-      } />
-      <Route path="/profile" element={
-        <UserRoute>
-          <Profile />
-        </UserRoute>
-      } />
-      <Route path="/profile/edit" element={
-        <UserRoute>
-          <EditProfile />
-        </UserRoute>
-      } />
+      <Route path="/verification" element={<Verification />} />
       
       {/* Facility Owner Routes */}
-      <Route path="/facility/dashboard" element={
-        <FacilityOwnerRoute>
-          <FacilityOwnerDashboard />
-        </FacilityOwnerRoute>
-      } />
-      <Route path="/facility/management" element={
-        <FacilityOwnerRoute>
-          <FacilityManagement />
-        </FacilityOwnerRoute>
-      } />
-      <Route path="/facility/bookings" element={
-        <FacilityOwnerRoute>
-          <FacilityBookings />
-        </FacilityOwnerRoute>
-      } />
-      <Route path="/facility/time-slots" element={
-        <FacilityOwnerRoute>
-          <TimeSlotManagement />
-        </FacilityOwnerRoute>
-      } />
-      <Route path="/facility/profile" element={
-        <FacilityOwnerRoute>
-          <OwnerProfile />
-        </FacilityOwnerRoute>
-      } />
-      
-      {/* Admin Routes */}
-      <Route path="/admin/dashboard" element={
-        <AdminRoute>
-          <FacilityOwnerDashboard />
-        </AdminRoute>
-      } />
+      <Route path="/facility/dashboard" element={<FacilityOwnerDashboard />} />
+      <Route path="/facility/management" element={<FacilityManagement />} />
+      <Route path="/facility/bookings" element={<FacilityBookings />} />
+      <Route path="/facility/time-slots" element={<TimeSlotManagement />} />
+      <Route path="/facility/profile" element={<OwnerProfile />} />
       
       {/* Admin Routes */}
       <Route path="/admin/dashboard" element={
@@ -459,18 +394,16 @@ function App() {
 
   return (
     <ThemeProvider>
-      <AuthProvider>
-        <Router>
-          <ErrorBoundary>
-            <div className="App">
-              <ConditionalLayout />
-              <main className="main-content">
-                <MainContent />
-              </main>
-            </div>
-          </ErrorBoundary>
-        </Router>
-      </AuthProvider>
+      <Router>
+        <ErrorBoundary>
+          <div className="App">
+            <ConditionalLayout />
+            <main className="main-content">
+              <MainContent />
+            </main>
+          </div>
+        </ErrorBoundary>
+      </Router>
     </ThemeProvider>
   );
 }
