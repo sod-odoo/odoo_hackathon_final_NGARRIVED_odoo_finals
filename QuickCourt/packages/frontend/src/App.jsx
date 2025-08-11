@@ -46,18 +46,43 @@ const pageVariants = {
 const pageTransition = {
   type: "tween",
   ease: "anticipate",
-  duration: 0.5
+  duration: 0.4
+};
+
+// Special transition for landing page
+const landingPageVariants = {
+  initial: {
+    opacity: 0,
+    scale: 0.95
+  },
+  in: {
+    opacity: 1,
+    scale: 1
+  },
+  out: {
+    opacity: 0,
+    scale: 1.05
+  }
+};
+
+const landingPageTransition = {
+  type: "tween",
+  ease: "easeInOut",
+  duration: 0.6
 };
 
 // Page wrapper component with transitions
-const PageTransition = ({ children, className = "" }) => {
+const PageTransition = ({ children, className = "", isLandingPage = false }) => {
+  const variants = isLandingPage ? landingPageVariants : pageVariants;
+  const transition = isLandingPage ? landingPageTransition : pageTransition;
+  
   return (
     <motion.div
       initial="initial"
       animate="in"
       exit="out"
-      variants={pageVariants}
-      transition={pageTransition}
+      variants={variants}
+      transition={transition}
       className={`w-full ${className}`}
     >
       {children}
@@ -91,7 +116,7 @@ const AnimatedRoutes = () => {
       <Routes location={location} key={location.pathname}>
         {/* Public Routes */}
         <Route path="/" element={
-          <PageTransition>
+          <PageTransition isLandingPage={true}>
             <LandingPage />
           </PageTransition>
         } />

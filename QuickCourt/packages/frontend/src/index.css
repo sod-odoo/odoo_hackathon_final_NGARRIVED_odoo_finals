@@ -54,6 +54,18 @@
   * {
     max-width: 100vw;
   }
+  
+  /* Smooth page transitions */
+  .main-content {
+    position: relative;
+    overflow: hidden;
+  }
+  
+  /* Prevent layout shifts during transitions */
+  .App {
+    position: relative;
+    min-height: 100vh;
+  }
 }
 
 @layer components {
