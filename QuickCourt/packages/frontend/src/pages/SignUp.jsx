@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
+import PasswordStrengthIndicator from '../components/PasswordStrengthIndicator';
+import { validatePassword } from '../utils/passwordValidation';
 import './Auth.css';
 
 const SignUp = () => {
@@ -23,6 +25,17 @@ const SignUp = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  
+  // Check if form is ready to submit
+  const isFormValid = () => {
+    const passwordValidation = validatePassword(formData.password);
+    return (
+      formData.fullName.trim() &&
+      formData.email.trim() &&
+      passwordValidation.isValid &&
+      formData.password === formData.confirmPassword
+    );
+  };
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -34,6 +47,13 @@ const SignUp = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    
+    // Validate password strength
+    const passwordValidation = validatePassword(formData.password);
+    if (!passwordValidation.isValid) {
+      alert('Please ensure your password meets all security requirements');
+      return;
+    }
     
     // Validate passwords match
     if (formData.password !== formData.confirmPassword) {
@@ -159,6 +179,7 @@ const SignUp = () => {
                   <EyeIcon />
                 </button>
               </div>
+              <PasswordStrengthIndicator password={formData.password} />
             </div>
 
             <div className="form-group">
@@ -173,7 +194,7 @@ const SignUp = () => {
                   value={formData.confirmPassword}
                   onChange={handleInputChange}
                   placeholder="Confirm your password"
-                  className="form-input password-input"
+                  className={`form-input password-input ${formData.confirmPassword && formData.password !== formData.confirmPassword ? 'error' : ''} ${formData.confirmPassword && formData.password === formData.confirmPassword ? 'success' : ''}`}
                   required
                 />
                 <button
@@ -185,7 +206,15 @@ const SignUp = () => {
                   <EyeIcon />
                 </button>
               </div>
+              {formData.confirmPassword && formData.password !== formData.confirmPassword && (
+                <div className="error-message">Passwords do not match</div>
+              )}
+              {formData.confirmPassword && formData.password === formData.confirmPassword && (
+                <div className="success-message">Passwords match ✓</div>
+              )}
             </div>
+
+
 
             <div className="form-options">
               <label className="checkbox-container">
@@ -197,8 +226,8 @@ const SignUp = () => {
 
             <button 
               type="submit" 
-              className={`btn btn-primary auth-submit ${isLoading ? 'loading' : ''}`}
-              disabled={isLoading}
+              className={`btn btn-primary auth-submit ${isLoading ? 'loading' : ''} ${!isFormValid() ? 'disabled' : ''}`}
+              disabled={isLoading || !isFormValid()}
             >
               {isLoading ? 'Creating Account...' : 'Create Account'}
             </button>

@@ -65,8 +65,26 @@ const Booking = () => {
     return (
       <div className={`min-h-screen flex items-center justify-center ${isDark ? 'bg-gray-900' : 'bg-gray-50'}`}>
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className={`${isDark ? 'text-gray-300' : 'text-gray-600'}`}>Loading booking details...</p>
+          <div className="relative mb-6">
+            {/* Enhanced loading spinner */}
+            <div className="w-16 h-16 border-4 border-gray-200 dark:border-gray-700 rounded-full mx-auto"></div>
+            <div className="absolute top-0 left-1/2 transform -translate-x-1/2 w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+            <div className="absolute top-2 left-1/2 transform -translate-x-1/2 w-12 h-12 border-2 border-secondary border-b-transparent rounded-full animate-spin" style={{ animationDirection: 'reverse' }}></div>
+          </div>
+          <div className="space-y-2">
+            <p className={`text-lg font-medium ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
+              Loading booking details...
+            </p>
+            <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+              Preparing venue information and availability
+            </p>
+          </div>
+          {/* Loading progress dots */}
+          <div className="flex justify-center space-x-1 mt-4">
+            <div className="w-2 h-2 bg-primary rounded-full animate-bounce"></div>
+            <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
+            <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+          </div>
         </div>
       </div>
     );
@@ -168,7 +186,7 @@ const Booking = () => {
         <div className="grid grid-cols-3 md:grid-cols-6 gap-2">
           {timeSlots.map((slot) => {
             const isAvailable = getSlotAvailability(slot);
-            return (
+  return (
               <button
                 key={slot}
                 onClick={() => isAvailable && setSelectedTimeSlot(slot)}
