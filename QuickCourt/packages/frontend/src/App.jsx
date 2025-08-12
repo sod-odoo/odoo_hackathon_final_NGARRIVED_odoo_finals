@@ -20,7 +20,6 @@ import Profile from './pages/Profile';
 import EditProfile from './pages/EditProfile';
 import Venues from './pages/Venues';
 import VenueDetails from './pages/VenueDetails';
-import Verification from './pages/Verification';
 import AboutUs from './pages/AboutUs';
 import FacilityOwnerDashboard from './pages/FacilityOwnerDashboard';
 import FacilityManagement from './pages/FacilityManagement';
@@ -349,7 +348,6 @@ const MainContent = () => {
       <Route path="/profile/edit" element={<EditProfile />} />
       <Route path="/venues" element={<Venues />} />
       <Route path="/venue/:id" element={<VenueDetails />} />
-      <Route path="/verification" element={<Verification />} />
       
       {/* Facility Owner Routes - Protected with FacilityLayout and Role Check */}
       <Route path="/facility" element={<Navigate to="/facility/dashboard" replace />} />

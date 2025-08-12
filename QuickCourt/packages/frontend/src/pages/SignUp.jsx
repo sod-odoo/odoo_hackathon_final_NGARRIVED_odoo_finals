@@ -56,6 +56,12 @@ const SignUp = () => {
     // Clear previous errors
     setErrors({});
     
+    // Validate password strength
+    if (formData.password.length < 6) {
+      setErrors({ password: 'Password must be at least 6 characters long' });
+      return;
+    }
+    
     // Validate passwords match
     if (formData.password !== formData.confirmPassword) {
       setErrors({ confirmPassword: 'Passwords do not match' });
@@ -65,44 +71,50 @@ const SignUp = () => {
     setIsLoading(true);
     
     try {
-      // Call registration API
-      const response = await fetch('/api/v1/auth/register', {
+      // Map frontend role to backend role
+      const backendRole = formData.role === 'facility-owner' ? 'facility_owner' : 'user';
+      
+      // Call backend API
+      const response = await fetch('http://localhost:8000/api/auth/signup', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          full_name: formData.fullName,
           email: formData.email,
           password: formData.password,
-          role: formData.role
+          full_name: formData.fullName,
+          role: backendRole
         }),
       });
       
       const data = await response.json();
       
       if (response.ok) {
-        // Store tokens and user data for immediate login
-        localStorage.setItem('accessToken', data.access_token);
-        localStorage.setItem('refreshToken', data.refresh_token);
-        localStorage.setItem('userData', JSON.stringify(data.user));
+        // Store user data and token in localStorage
+        localStorage.setItem('userRole', formData.role);
+        localStorage.setItem('userEmail', formData.email);
+        localStorage.setItem('userFullName', formData.fullName);
+        localStorage.setItem('userId', data.user_id);
+        localStorage.setItem('authToken', data.access_token);
         
-        // Clear any old verification data
-        localStorage.removeItem('userEmail');
-        localStorage.removeItem('userFullName');
-        localStorage.removeItem('userRole');
-        
-        // Redirect based on user role
-        if (data.user.role === 'facility_owner') {
+        // Show success message and redirect based on role
+        if (formData.role === 'facility-owner') {
           navigate('/facility/dashboard');
         } else {
           navigate('/dashboard');
         }
       } else {
-        setErrors({ general: data.error || 'Registration failed' });
+        setErrors({ 
+          general: data.detail || 'Signup failed. Please try again.' 
+        });
       }
+      
     } catch (error) {
-      setErrors({ general: 'Network error. Please try again.' });
+      console.error('Signup error:', error);
+      setErrors({ 
+        general: 'Network error. Please try again.' 
+      });
     } finally {
       setIsLoading(false);
     }
