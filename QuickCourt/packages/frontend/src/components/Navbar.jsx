@@ -1,18 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
+import { useAuth } from '../contexts/AuthContext';
 import './Navbar.css';
 
 const Navbar = () => {
   const { theme, toggleTheme, isDark } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
+  const { isLoggedIn, userRole, userEmail, logout } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  
-  // Check if user is logged in from localStorage
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [userRole, setUserRole] = useState('');
-  const [userEmail, setUserEmail] = useState('');
 
   const isActiveLink = (path) => {
     return location.pathname === path;
@@ -22,30 +19,9 @@ const Navbar = () => {
     setIsMenuOpen(!isMenuOpen);
   };
 
-  // Check authentication status on component mount
-  useEffect(() => {
-    const role = localStorage.getItem('userRole');
-    const email = localStorage.getItem('userEmail');
-    
-    if (role && email) {
-      setIsLoggedIn(true);
-      setUserRole(role);
-      setUserEmail(email);
-    } else {
-      setIsLoggedIn(false);
-      setUserRole('');
-      setUserEmail('');
-    }
-  }, []);
-
   // Handle logout
   const handleLogout = () => {
-    localStorage.removeItem('userRole');
-    localStorage.removeItem('userEmail');
-    localStorage.removeItem('userFullName');
-    setIsLoggedIn(false);
-    setUserRole('');
-    setUserEmail('');
+    logout();
     setIsMenuOpen(false);
     navigate('/');
   };

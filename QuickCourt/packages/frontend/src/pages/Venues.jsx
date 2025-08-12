@@ -1,309 +1,353 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
-import VenueCard from '../components/VenueCard';
-import { mockVenues, mockSports, searchVenues, filterVenues } from '../data/mockVenues';
+import { useAuth } from '../contexts/AuthContext';
+import venueService from '../services/venueService';
 import './Venues.css';
 
 const Venues = () => {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { isDark } = useTheme();
-  const [venues, setVenues] = useState(mockVenues);
-  const [filteredVenues, setFilteredVenues] = useState(mockVenues);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [filters, setFilters] = useState({
-    sport: 'all',
-    location: 'all',
-    minPrice: '',
-    maxPrice: '',
-    minRating: ''
-  });
-  const [sortBy, setSortBy] = useState('name');
-  const [currentPage, setCurrentPage] = useState(1);
-  const [showFilters, setShowFilters] = useState(false);
-  const venuesPerPage = 6;
+  const { isLoggedIn } = useAuth();
 
-  // Get unique locations
-  const locations = [...new Set(mockVenues.map(venue => venue.shortLocation))];
+  // State for venues data
+  const [venues, setVenues] = useState([]);
+  const [filteredVenues, setFilteredVenues] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  // State for filters
+  const [selectedSport, setSelectedSport] = useState('');
+  const [selectedLocation, setSelectedLocation] = useState('');
+  const [priceRange, setPriceRange] = useState('');
+  const [ratingFilter, setRatingFilter] = useState('');
+
+  // State for pagination
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [venuesPerPage] = useState(9);
+
+  // Available sports and locations
+  const sports = [
+    { id: 'basketball', name: 'Basketball', icon: '🏀' },
+    { id: 'football', name: 'Football', icon: '⚽' },
+    { id: 'tennis', name: 'Tennis', icon: '🎾' },
+    { id: 'badminton', name: 'Badminton', icon: '🏸' },
+    { id: 'table-tennis', name: 'Table Tennis', icon: '🏓' },
+    { id: 'volleyball', name: 'Volleyball', icon: '🏐' },
+    { id: 'cricket', name: 'Cricket', icon: '🏏' },
+    { id: 'swimming', name: 'Swimming', icon: '🏊' }
+  ];
+
+  const locations = [
+    'Downtown', 'North Side', 'South Side', 'East End', 'West End',
+    'Central District', 'University Area', 'Business District'
+  ];
 
   useEffect(() => {
-    let result = [...mockVenues];
-
-    // Apply search
-    if (searchTerm.trim()) {
-      result = searchVenues(searchTerm);
+    // Get sport filter from URL params
+    const sportParam = searchParams.get('sport');
+    if (sportParam) {
+      setSelectedSport(sportParam);
     }
+    
+    loadVenues();
+  }, [searchParams]);
 
-    // Apply filters
-    const filterParams = {
-      ...filters,
-      minPrice: filters.minPrice ? parseFloat(filters.minPrice) : undefined,
-      maxPrice: filters.maxPrice ? parseFloat(filters.maxPrice) : undefined,
-      minRating: filters.minRating ? parseFloat(filters.minRating) : undefined
-    };
+  useEffect(() => {
+    loadVenues();
+  }, [currentPage, selectedSport, selectedLocation, priceRange, ratingFilter]);
 
-    result = filterVenues(filterParams).filter(venue =>
-      searchTerm.trim() === '' || 
-      venue.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      venue.shortLocation.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      venue.sports.some(sport => sport.toLowerCase().includes(searchTerm.toLowerCase()))
-    );
+  const loadVenues = async () => {
+    try {
+      setLoading(true);
+      setError(null);
 
-    // Apply sorting
-    switch (sortBy) {
-      case 'price-low':
-        result.sort((a, b) => a.startingPrice - b.startingPrice);
+      // Build filters object
+      const filters = {
+        sport: selectedSport || undefined,
+        location: selectedLocation || undefined,
+        price_range: priceRange || undefined,
+        rating: ratingFilter || undefined
+      };
+
+      const response = await venueService.getVenues(filters, currentPage, venuesPerPage);
+      
+      if (response.success) {
+        setVenues(response.venues || []);
+        setFilteredVenues(response.venues || []);
+        setTotalPages(Math.ceil((response.total || 0) / venuesPerPage));
+      } else {
+        setError(response.message || 'Failed to load venues');
+      }
+    } catch (err) {
+      console.error('Error loading venues:', err);
+      setError('Failed to load venues. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleVenueClick = (venueId) => {
+    navigate(`/venue/${venueId}`);
+  };
+
+  const handleFilterChange = (filterType, value) => {
+    switch (filterType) {
+      case 'sport':
+        setSelectedSport(value);
         break;
-      case 'price-high':
-        result.sort((a, b) => b.startingPrice - a.startingPrice);
+      case 'location':
+        setSelectedLocation(value);
+        break;
+      case 'price':
+        setPriceRange(value);
         break;
       case 'rating':
-        result.sort((a, b) => b.rating - a.rating);
+        setRatingFilter(value);
         break;
-      case 'name':
       default:
-        result.sort((a, b) => a.name.localeCompare(b.name));
         break;
     }
-
-    setFilteredVenues(result);
-    setCurrentPage(1);
-  }, [searchTerm, filters, sortBy]);
-
-  const handleFilterChange = (key, value) => {
-    setFilters(prev => ({
-      ...prev,
-      [key]: value
-    }));
+    setCurrentPage(1); // Reset to first page when filters change
   };
 
   const clearFilters = () => {
-    setFilters({
-      sport: 'all',
-      location: 'all',
-      minPrice: '',
-      maxPrice: '',
-      minRating: ''
-    });
-    setSearchTerm('');
+    setSelectedSport('');
+    setSelectedLocation('');
+    setPriceRange('');
+    setRatingFilter('');
+    setCurrentPage(1);
   };
 
-  // Pagination
-  const indexOfLastVenue = currentPage * venuesPerPage;
-  const indexOfFirstVenue = indexOfLastVenue - venuesPerPage;
-  const currentVenues = filteredVenues.slice(indexOfFirstVenue, indexOfLastVenue);
-  const totalPages = Math.ceil(filteredVenues.length / venuesPerPage);
+  const renderVenueCard = (venue) => (
+    <div 
+      key={venue.id} 
+      className={`venue-card ${isDark ? 'dark' : ''}`}
+      onClick={() => handleVenueClick(venue.id)}
+    >
+      <div className="venue-image">
+        <img 
+          src={venue.image_url || 'https://via.placeholder.com/300x200?text=Venue'} 
+          alt={venue.name}
+          onError={(e) => {
+            e.target.src = 'https://via.placeholder.com/300x200?text=Venue';
+          }}
+        />
+        <div className="venue-overlay">
+          <div className="venue-rating">
+            <span className="rating-stars">{'★'.repeat(Math.floor(venue.rating || 0))}</span>
+            <span className="rating-number">{venue.rating || 0}</span>
+          </div>
+        </div>
+      </div>
+      
+      <div className="venue-content">
+        <h3 className="venue-name">{venue.name}</h3>
+        <p className="venue-location">{venue.location}</p>
+        
+        <div className="venue-details">
+          <div className="venue-sports">
+            {venue.sports && venue.sports.slice(0, 3).map((sport, index) => (
+              <span key={index} className="sport-tag">
+                {sports.find(s => s.id === sport)?.icon || '⚽'} {sport}
+              </span>
+            ))}
+          </div>
+          
+          <div className="venue-price">
+            <span className="price-amount">₹{venue.price_per_hour || 0}</span>
+            <span className="price-unit">/hour</span>
+          </div>
+        </div>
+        
+        <div className="venue-actions">
+          <button className="view-details-btn">
+            View Details
+          </button>
+          {isLoggedIn && (
+            <button className="book-now-btn">
+              Book Now
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
 
-  const handlePageChange = (pageNumber) => {
-    setCurrentPage(pageNumber);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  if (loading && venues.length === 0) {
+    return (
+      <div className={`venues-page ${isDark ? 'dark' : ''}`}>
+        <div className="loading-container">
+          <div className="loading-spinner"></div>
+          <p>Loading venues...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className={`venues-page ${isDark ? 'dark' : 'light'}`}>
-      <div className="page-wrapper">
-        <div className="venues-container">
-          {/* Header */}
-          <div className="venues-header">
-            <div className="header-content">
-              <h1>Find Sports Venues</h1>
-              <p>Discover and book courts at the best sports facilities in your area</p>
-            </div>
-            <div className="header-stats">
-              <span className="stat-item">
-                <strong>{filteredVenues.length}</strong> venues found
-              </span>
-            </div>
+    <div className={`venues-page ${isDark ? 'dark' : ''}`}>
+      <div className="venues-container">
+        {/* Header Section */}
+        <div className="venues-header">
+          <div className="header-content">
+            <h1>Discover Amazing Venues</h1>
+            <p>Find and book the perfect sports facility for your next game</p>
           </div>
+          
+          {isLoggedIn && (
+            <button 
+              className="add-venue-btn"
+              onClick={() => navigate('/add-court')}
+            >
+              + Add Your Venue
+            </button>
+          )}
+        </div>
 
-          {/* Search and Filters */}
-          <div className="search-filter-section">
-            {/* Search Bar */}
-            <div className="search-container">
-              <div className="search-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256">
-                  <path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z" />
-                </svg>
-              </div>
-              <input
-                type="text"
-                placeholder="Search venues, sports, or locations..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="search-input"
-              />
-              {searchTerm && (
-                <button 
-                  className="clear-search"
-                  onClick={() => setSearchTerm('')}
-                >
-                  ×
-                </button>
-              )}
+        {/* Filters Section */}
+        <div className="filters-section">
+          <div className="filters-row">
+            <div className="filter-group">
+              <label>Sport</label>
+              <select 
+                value={selectedSport} 
+                onChange={(e) => handleFilterChange('sport', e.target.value)}
+                className="filter-select"
+              >
+                <option value="">All Sports</option>
+                {sports.map(sport => (
+                  <option key={sport.id} value={sport.id}>
+                    {sport.icon} {sport.name}
+                  </option>
+                ))}
+              </select>
             </div>
 
-            {/* Filter Toggle & Sort */}
-            <div className="filter-controls">
-              <button 
-                className="filter-toggle"
-                onClick={() => setShowFilters(!showFilters)}
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z"/>
-                </svg>
-                Filters
-                {(filters.sport !== 'all' || filters.location !== 'all' || filters.minPrice || filters.maxPrice || filters.minRating) && (
-                  <span className="filter-indicator">•</span>
-                )}
-              </button>
-
+            <div className="filter-group">
+              <label>Location</label>
               <select 
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                className="sort-select"
+                value={selectedLocation} 
+                onChange={(e) => handleFilterChange('location', e.target.value)}
+                className="filter-select"
               >
-                <option value="name">Sort by Name</option>
-                <option value="price-low">Price: Low to High</option>
-                <option value="price-high">Price: High to Low</option>
-                <option value="rating">Highest Rated</option>
+                <option value="">All Locations</option>
+                {locations.map(location => (
+                  <option key={location} value={location}>{location}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="filter-group">
+              <label>Price Range</label>
+              <select 
+                value={priceRange} 
+                onChange={(e) => handleFilterChange('price', e.target.value)}
+                className="filter-select"
+              >
+                <option value="">Any Price</option>
+                <option value="0-100">₹0 - ₹100</option>
+                <option value="100-200">₹100 - ₹200</option>
+                <option value="200-500">₹200 - ₹500</option>
+                <option value="500+">₹500+</option>
+              </select>
+            </div>
+
+            <div className="filter-group">
+              <label>Rating</label>
+              <select 
+                value={ratingFilter} 
+                onChange={(e) => handleFilterChange('rating', e.target.value)}
+                className="filter-select"
+              >
+                <option value="">Any Rating</option>
+                <option value="4">4+ Stars</option>
+                <option value="3">3+ Stars</option>
+                <option value="2">2+ Stars</option>
               </select>
             </div>
           </div>
 
-          {/* Filters Panel */}
-          {showFilters && (
-            <div className="filters-panel">
-              <div className="filters-grid">
-                <div className="filter-group">
-                  <label>Sport</label>
-                  <select 
-                    value={filters.sport}
-                    onChange={(e) => handleFilterChange('sport', e.target.value)}
-                  >
-                    <option value="all">All Sports</option>
-                    {mockSports.map(sport => (
-                      <option key={sport.id} value={sport.name}>
-                        {sport.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+          <button onClick={clearFilters} className="clear-filters-btn">
+            Clear Filters
+          </button>
+        </div>
 
-                <div className="filter-group">
-                  <label>Location</label>
-                  <select 
-                    value={filters.location}
-                    onChange={(e) => handleFilterChange('location', e.target.value)}
-                  >
-                    <option value="all">All Locations</option>
-                    {locations.map(location => (
-                      <option key={location} value={location}>
-                        {location}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+        {/* Results Section */}
+        <div className="results-section">
+          <div className="results-header">
+            <h2>
+              {filteredVenues.length > 0 
+                ? `${filteredVenues.length} Venues Found`
+                : 'No Venues Found'
+              }
+            </h2>
+            {selectedSport && (
+              <p className="active-filter">
+                Showing venues for: <strong>{sports.find(s => s.id === selectedSport)?.name}</strong>
+              </p>
+            )}
+          </div>
 
-                <div className="filter-group">
-                  <label>Min Price ($/hr)</label>
-                  <input
-                    type="number"
-                    placeholder="0"
-                    value={filters.minPrice}
-                    onChange={(e) => handleFilterChange('minPrice', e.target.value)}
-                  />
-                </div>
-
-                <div className="filter-group">
-                  <label>Max Price ($/hr)</label>
-                  <input
-                    type="number"
-                    placeholder="100"
-                    value={filters.maxPrice}
-                    onChange={(e) => handleFilterChange('maxPrice', e.target.value)}
-                  />
-                </div>
-
-                <div className="filter-group">
-                  <label>Min Rating</label>
-                  <select 
-                    value={filters.minRating}
-                    onChange={(e) => handleFilterChange('minRating', e.target.value)}
-                  >
-                    <option value="">Any Rating</option>
-                    <option value="4.5">4.5+ Stars</option>
-                    <option value="4.0">4.0+ Stars</option>
-                    <option value="3.5">3.5+ Stars</option>
-                  </select>
-                </div>
-
-                <div className="filter-actions">
-                  <button className="btn btn-secondary" onClick={clearFilters}>
-                    Clear All
-                  </button>
-                </div>
-              </div>
+          {error && (
+            <div className="error-message">
+              <p>{error}</p>
+              <button onClick={loadVenues} className="retry-btn">
+                Try Again
+              </button>
             </div>
           )}
 
-          {/* Results */}
-          <div className="venues-results">
-            {currentVenues.length > 0 ? (
-              <>
-                <div className="venues-grid">
-                  {currentVenues.map(venue => (
-                    <VenueCard key={venue.id} venue={venue} />
-                  ))}
-                </div>
+          {filteredVenues.length === 0 && !loading && !error && (
+            <div className="no-venues">
+              <div className="no-venues-icon">🏟️</div>
+              <h3>No venues found</h3>
+              <p>Try adjusting your filters or check back later for new venues.</p>
+              <button onClick={clearFilters} className="clear-filters-btn">
+                Clear All Filters
+              </button>
+            </div>
+          )}
 
-                {/* Pagination */}
-                {totalPages > 1 && (
-                  <div className="pagination">
-                    <button 
-                      className="pagination-btn"
-                      onClick={() => handlePageChange(currentPage - 1)}
-                      disabled={currentPage === 1}
-                    >
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
-                      </svg>
-                    </button>
-
-                    {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
-                      <button
-                        key={page}
-                        className={`pagination-number ${currentPage === page ? 'active' : ''}`}
-                        onClick={() => handlePageChange(page)}
-                      >
-                        {page}
-                      </button>
-                    ))}
-
-                    <button 
-                      className="pagination-btn"
-                      onClick={() => handlePageChange(currentPage + 1)}
-                      disabled={currentPage === totalPages}
-                    >
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
-                      </svg>
-                    </button>
-                  </div>
-                )}
-              </>
-            ) : (
-              <div className="no-results">
-                <div className="no-results-icon">
-                  <svg width="64" height="64" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
-                  </svg>
-                </div>
-                <h3>No venues found</h3>
-                <p>Try adjusting your search or filters to find more venues.</p>
-                <button className="btn btn-primary" onClick={clearFilters}>
-                  Clear Filters
-                </button>
-              </div>
-            )}
+          {/* Venues Grid */}
+          <div className="venues-grid">
+            {filteredVenues.map(renderVenueCard)}
           </div>
+
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div className="pagination">
+              <button 
+                onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+                disabled={currentPage === 1}
+                className="pagination-btn"
+              >
+                Previous
+              </button>
+              
+              <div className="page-numbers">
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
+                  <button
+                    key={page}
+                    onClick={() => setCurrentPage(page)}
+                    className={`page-number ${currentPage === page ? 'active' : ''}`}
+                  >
+                    {page}
+                  </button>
+                ))}
+              </div>
+              
+              <button 
+                onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+                disabled={currentPage === totalPages}
+                className="pagination-btn"
+              >
+                Next
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

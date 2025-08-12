@@ -1,212 +1,417 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
+import { useAuth } from '../contexts/AuthContext';
+import profileService from '../services/profileService';
+import './Bookings.css';
 
 const Bookings = () => {
   const navigate = useNavigate();
   const { isDark } = useTheme();
-  const [activeTab, setActiveTab] = useState('all');
+  const { isLoggedIn, userRole } = useAuth();
 
-  // Mock booking data - replace with actual data from your backend
-  const bookings = [
-    {
-      id: 1,
-      venue: 'Central Park Tennis Court 3',
-      date: 'July 20, 2024',
-      time: '10:00 AM - 11:00 AM',
-      status: 'upcoming',
-      price: 25
-    },
-    {
-      id: 2,
-      venue: 'Riverside Basketball Court 1',
-      date: 'July 22, 2024',
-      time: '6:00 PM - 7:00 PM',
-      status: 'upcoming',
-      price: 30
-    },
-    {
-      id: 3,
-      venue: 'Lakeside Volleyball Court 2',
-      date: 'July 15, 2024',
-      time: '4:00 PM - 5:00 PM',
-      status: 'completed',
-      price: 20
-    },
-    {
-      id: 4,
-      venue: 'Central Park Tennis Court 1',
-      date: 'July 10, 2024',
-      time: '9:00 AM - 10:00 AM',
-      status: 'cancelled',
-      price: 25
-    }
+  // State for bookings data
+  const [bookings, setBookings] = useState([]);
+  const [filteredBookings, setFilteredBookings] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  // State for filters
+  const [selectedStatus, setSelectedStatus] = useState('all');
+  const [selectedSport, setSelectedSport] = useState('');
+  const [dateFilter, setDateFilter] = useState('');
+
+  // State for pagination
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [bookingsPerPage] = useState(10);
+
+  // Available statuses and sports
+  const statuses = [
+    { id: 'all', name: 'All Bookings', color: '#6b7280' },
+    { id: 'upcoming', name: 'Upcoming', color: '#10b981' },
+    { id: 'past', name: 'Past', color: '#6b7280' },
+    { id: 'cancelled', name: 'Cancelled', color: '#ef4444' },
+    { id: 'completed', name: 'Completed', color: '#3b82f6' }
   ];
 
+  const sports = [
+    { id: 'basketball', name: 'Basketball', icon: '🏀' },
+    { id: 'football', name: 'Football', icon: '⚽' },
+    { id: 'tennis', name: 'Tennis', icon: '🎾' },
+    { id: 'badminton', name: 'Badminton', icon: '🏸' },
+    { id: 'table-tennis', name: 'Table Tennis', icon: '🏓' },
+    { id: 'volleyball', name: 'Volleyball', icon: '🏐' },
+    { id: 'cricket', name: 'Cricket', icon: '🏏' },
+    { id: 'swimming', name: 'Swimming', icon: '🏊' }
+  ];
+
+  useEffect(() => {
+    if (!isLoggedIn) {
+      navigate('/login');
+      return;
+    }
+    
+    if (userRole !== 'user') {
+      navigate('/');
+      return;
+    }
+    
+    loadBookings();
+  }, [isLoggedIn, userRole, navigate]);
+
+  useEffect(() => {
+    loadBookings();
+  }, [currentPage, selectedStatus, selectedSport, dateFilter]);
+
+  const loadBookings = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      const response = await profileService.getUserBookings(selectedStatus, currentPage, bookingsPerPage);
+      
+      if (response.success) {
+        let filteredData = response.bookings || [];
+        
+        // Apply additional filters
+        if (selectedSport) {
+          filteredData = filteredData.filter(booking => 
+            booking.sport && booking.sport.toLowerCase() === selectedSport.toLowerCase()
+          );
+        }
+        
+        if (dateFilter) {
+          const filterDate = new Date(dateFilter);
+          filteredData = filteredData.filter(booking => {
+            const bookingDate = new Date(booking.booking_date);
+            return bookingDate.toDateString() === filterDate.toDateString();
+          });
+        }
+        
+        setBookings(response.bookings || []);
+        setFilteredBookings(filteredData);
+        setTotalPages(Math.ceil((response.total || 0) / bookingsPerPage));
+      } else {
+        setError(response.message || 'Failed to load bookings');
+      }
+    } catch (err) {
+      console.error('Error loading bookings:', err);
+      setError('Failed to load bookings. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleFilterChange = (filterType, value) => {
+    switch (filterType) {
+      case 'status':
+        setSelectedStatus(value);
+        break;
+      case 'sport':
+        setSelectedSport(value);
+        break;
+      case 'date':
+        setDateFilter(value);
+        break;
+      default:
+        break;
+    }
+    setCurrentPage(1); // Reset to first page when filters change
+  };
+
+  const clearFilters = () => {
+    setSelectedStatus('all');
+    setSelectedSport('');
+    setDateFilter('');
+    setCurrentPage(1);
+  };
+
   const getStatusColor = (status) => {
-    switch (status) {
-      case 'upcoming':
-        return isDark 
-          ? 'bg-[#1f2e2c] text-[#9dbeb9] border border-[#3d5c57]' 
-          : 'bg-[#eaf1f0] text-[#5c8a83] border border-[#d4e2e0]';
-      case 'completed':
-        return 'bg-[#67ccbd] text-white';
-      case 'cancelled':
-        return isDark 
-          ? 'bg-[#2d1f1f] text-[#ffb3b3] border border-[#5c3d3d]' 
-          : 'bg-[#ffeaea] text-[#d32f2f] border border-[#ffcdd2]';
-      default:
-        return isDark 
-          ? 'bg-[#1f2e2c] text-[#9dbeb9] border border-[#3d5c57]' 
-          : 'bg-[#eaf1f0] text-[#5c8a83] border border-[#d4e2e0]';
-    }
+    const statusObj = statuses.find(s => s.id === status);
+    return statusObj ? statusObj.color : '#6b7280';
   };
 
-  const getStatusLabel = (status) => {
-    switch (status) {
-      case 'upcoming':
-        return 'Upcoming';
-      case 'completed':
-        return 'Completed';
-      case 'cancelled':
-        return 'Cancelled';
-      default:
-        return status;
-    }
+  const getStatusName = (status) => {
+    const statusObj = statuses.find(s => s.id === status);
+    return statusObj ? statusObj.name : status;
   };
 
-  const filteredBookings = activeTab === 'all' 
-    ? bookings 
-    : bookings.filter(booking => booking.status === activeTab);
+  const formatDate = (dateString) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', {
+      weekday: 'short',
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
+    });
+  };
 
-  return (
-    <div className={`min-h-screen transition-colors duration-200 ${
-      isDark ? 'bg-[#141f1d]' : 'bg-[#f9fbfb]'
-    }`}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Page Header */}
-        <div className="mb-8">
-          <h1 className={`text-3xl font-bold transition-colors duration-200 ${
-            isDark ? 'text-white' : 'text-[#101817]'
-          }`}>
-            My Bookings
-          </h1>
-          <p className={`mt-2 text-lg transition-colors duration-200 ${
-            isDark ? 'text-[#9dbeb9]' : 'text-[#5c8a83]'
-          }`}>
-            Manage and view all your court bookings
-          </p>
+  const formatTime = (timeString) => {
+    return timeString ? timeString.substring(0, 5) : '';
+  };
+
+  const handleBookingAction = (bookingId, action) => {
+    // Handle booking actions like cancel, reschedule, etc.
+    console.log(`${action} booking:`, bookingId);
+    // TODO: Implement booking actions
+  };
+
+  const renderBookingCard = (booking) => (
+    <div 
+      key={booking.id} 
+      className={`booking-card ${isDark ? 'dark' : ''}`}
+    >
+      <div className="booking-header">
+        <div className="booking-id">
+          <span className="id-label">Booking #</span>
+          <span className="id-value">{booking.id}</span>
         </div>
-
-        {/* Tab Navigation */}
-        <div className="mb-6">
-          <div className={`border-b transition-colors duration-200 ${
-            isDark ? 'border-[#3d5c57]' : 'border-[#d4e2e0]'
-          }`}>
-            <nav className="-mb-px flex space-x-8">
-              {['all', 'upcoming', 'completed', 'cancelled'].map((tab) => (
-                <button
-                  key={tab}
-                  onClick={() => setActiveTab(tab)}
-                  className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200 ${
-                    activeTab === tab
-                      ? 'border-[#67ccbd] text-[#67ccbd]'
-                      : isDark 
-                        ? 'border-transparent text-[#9dbeb9] hover:text-white hover:border-[#67ccbd]' 
-                        : 'border-transparent text-[#5c8a83] hover:text-[#101817] hover:border-[#67ccbd]'
-                  }`}
-                >
-                  {tab.charAt(0).toUpperCase() + tab.slice(1)}
-                </button>
-              ))}
-            </nav>
+        <div 
+          className="booking-status"
+          style={{ backgroundColor: getStatusColor(booking.status) }}
+        >
+          {getStatusName(booking.status)}
+        </div>
+      </div>
+      
+      <div className="booking-content">
+        <div className="venue-info">
+          <h3 className="venue-name">{booking.venue_name || 'Venue Name'}</h3>
+          <p className="venue-location">{booking.venue_location || 'Location'}</p>
+        </div>
+        
+        <div className="booking-details">
+          <div className="detail-row">
+            <div className="detail-item">
+              <span className="detail-label">Sport:</span>
+              <span className="detail-value">
+                {sports.find(s => s.id === booking.sport)?.icon || '⚽'} {booking.sport || 'Sport'}
+              </span>
+            </div>
+            <div className="detail-item">
+              <span className="detail-label">Court:</span>
+              <span className="detail-value">{booking.court_name || 'Court Name'}</span>
+            </div>
+          </div>
+          
+          <div className="detail-row">
+            <div className="detail-item">
+              <span className="detail-label">Date:</span>
+              <span className="detail-value">{formatDate(booking.booking_date)}</span>
+            </div>
+            <div className="detail-item">
+              <span className="detail-label">Time:</span>
+              <span className="detail-value">
+                {formatTime(booking.start_time)} - {formatTime(booking.end_time)}
+              </span>
+            </div>
+          </div>
+          
+          <div className="detail-row">
+            <div className="detail-item">
+              <span className="detail-label">Duration:</span>
+              <span className="detail-value">{booking.duration || 1} hour(s)</span>
+            </div>
+            <div className="detail-item">
+              <span className="detail-label">Total:</span>
+              <span className="detail-value price">₹{booking.total_amount || 0}</span>
+            </div>
           </div>
         </div>
-
-        {/* Bookings List */}
-        <div className="space-y-4">
-          {filteredBookings.length === 0 ? (
-            <div className={`text-center py-12 transition-colors duration-200 ${
-              isDark ? 'text-[#9dbeb9]' : 'text-[#5c8a83]'
-            }`}>
-              <p className="text-lg">No {activeTab === 'all' ? '' : activeTab} bookings found.</p>
-            </div>
-          ) : (
-            filteredBookings.map((booking) => (
-              <div
-                key={booking.id}
-                className={`p-6 rounded-lg shadow-sm transition-colors duration-200 ${
-                  isDark ? 'bg-[#1f2e2c] border border-[#3d5c57]' : 'bg-white border border-[#d4e2e0]'
-                }`}
+        
+        <div className="booking-actions">
+          {booking.status === 'upcoming' && (
+            <>
+              <button 
+                className="action-btn reschedule-btn"
+                onClick={() => handleBookingAction(booking.id, 'reschedule')}
               >
-                <div className="flex items-center justify-between">
-                  <div className="flex-1">
-                    <h3 className={`text-lg font-semibold transition-colors duration-200 ${
-                      isDark ? 'text-white' : 'text-[#101817]'
-                    }`}>
-                      {booking.venue}
-                    </h3>
-                    <div className={`mt-2 space-y-1 transition-colors duration-200 ${
-                      isDark ? 'text-[#9dbeb9]' : 'text-[#5c8a83]'
-                    }`}>
-                      <p className="text-sm">
-                        <span className="font-medium">Date:</span> {booking.date}
-                      </p>
-                      <p className="text-sm">
-                        <span className="font-medium">Time:</span> {booking.time}
-                      </p>
-                      <p className="text-sm">
-                        <span className="font-medium">Price:</span> ${booking.price}
-                      </p>
-                    </div>
-                  </div>
-                  
-                  <div className="flex flex-col items-end space-y-3">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(booking.status)}`}>
-                      {getStatusLabel(booking.status)}
-                    </span>
-                    
-                    {booking.status === 'upcoming' && (
-                      <div className="flex space-x-2">
-                        <button
-                          onClick={() => navigate(`/booking/${booking.id}`)}
-                          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 ${
-                            isDark 
-                              ? 'bg-[#67ccbd] text-white hover:bg-[#5c8a83]' 
-                              : 'bg-[#67ccbd] text-white hover:bg-[#5c8a83]'
-                          }`}
-                        >
-                          Modify
-                        </button>
-                        <button
-                          onClick={() => console.log('Cancel booking:', booking.id)}
-                          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 ${
-                            isDark 
-                              ? 'bg-[#1f2e2c] text-white border border-[#3d5c57] hover:bg-[#2b403d]' 
-                              : 'bg-[#eaf1f0] text-[#101817] hover:bg-[#d4e2e0]'
-                          }`}
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    )}
-                    
-                    {booking.status === 'completed' && (
-                      <button
-                        onClick={() => console.log('Write review for:', booking.id)}
-                        className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 ${
-                          isDark 
-                            ? 'bg-[#67ccbd] text-white hover:bg-[#5c8a83]' 
-                            : 'bg-[#67ccbd] text-white hover:bg-[#5c8a83]'
-                        }`}
-                      >
-                        Write Review
-                      </button>
-                    )}
-                  </div>
-                </div>
+                Reschedule
+              </button>
+              <button 
+                className="action-btn cancel-btn"
+                onClick={() => handleBookingAction(booking.id, 'cancel')}
+              >
+                Cancel
+              </button>
+            </>
+          )}
+          
+          {booking.status === 'completed' && (
+            <button 
+              className="action-btn review-btn"
+              onClick={() => navigate(`/venue/${booking.venue_id}/review`)}
+            >
+              Write Review
+            </button>
+          )}
+          
+          <button 
+            className="action-btn details-btn"
+            onClick={() => navigate(`/booking/${booking.id}`)}
+          >
+            View Details
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
+  if (loading && bookings.length === 0) {
+    return (
+      <div className={`bookings-page ${isDark ? 'dark' : ''}`}>
+        <div className="loading-container">
+          <div className="loading-spinner"></div>
+          <p>Loading your bookings...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={`bookings-page ${isDark ? 'dark' : ''}`}>
+      <div className="bookings-container">
+        {/* Header Section */}
+        <div className="bookings-header">
+          <div className="header-content">
+            <h1>My Bookings</h1>
+            <p>Manage and track all your sports facility bookings</p>
+          </div>
+          
+          <button 
+            className="new-booking-btn"
+            onClick={() => navigate('/venues')}
+          >
+            🏟️ Book New Venue
+          </button>
+        </div>
+
+        {/* Filters Section */}
+        <div className="filters-section">
+          <div className="filters-row">
+            <div className="filter-group">
+              <label>Status</label>
+              <select 
+                value={selectedStatus} 
+                onChange={(e) => handleFilterChange('status', e.target.value)}
+                className="filter-select"
+              >
+                {statuses.map(status => (
+                  <option key={status.id} value={status.id}>
+                    {status.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="filter-group">
+              <label>Sport</label>
+              <select 
+                value={selectedSport} 
+                onChange={(e) => handleFilterChange('sport', e.target.value)}
+                className="filter-select"
+              >
+                <option value="">All Sports</option>
+                {sports.map(sport => (
+                  <option key={sport.id} value={sport.id}>
+                    {sport.icon} {sport.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="filter-group">
+              <label>Date</label>
+              <input 
+                type="date" 
+                value={dateFilter} 
+                onChange={(e) => handleFilterChange('date', e.target.value)}
+                className="filter-input"
+              />
+            </div>
+          </div>
+
+          <button onClick={clearFilters} className="clear-filters-btn">
+            Clear Filters
+          </button>
+        </div>
+
+        {/* Results Section */}
+        <div className="results-section">
+          <div className="results-header">
+            <h2>
+              {filteredBookings.length > 0 
+                ? `${filteredBookings.length} Bookings Found`
+                : 'No Bookings Found'
+              }
+            </h2>
+            {selectedStatus !== 'all' && (
+              <p className="active-filter">
+                Showing: <strong>{getStatusName(selectedStatus)}</strong>
+              </p>
+            )}
+          </div>
+
+          {error && (
+            <div className="error-message">
+              <p>{error}</p>
+              <button onClick={loadBookings} className="retry-btn">
+                Try Again
+              </button>
+            </div>
+          )}
+
+          {filteredBookings.length === 0 && !loading && !error && (
+            <div className="no-bookings">
+              <div className="no-bookings-icon">📅</div>
+              <h3>No bookings found</h3>
+              <p>Try adjusting your filters or make your first booking!</p>
+              <button 
+                onClick={() => navigate('/venues')} 
+                className="browse-venues-btn"
+              >
+                Browse Venues
+              </button>
+            </div>
+          )}
+
+          {/* Bookings List */}
+          <div className="bookings-list">
+            {filteredBookings.map(renderBookingCard)}
+          </div>
+
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div className="pagination">
+              <button 
+                onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+                disabled={currentPage === 1}
+                className="pagination-btn"
+              >
+                Previous
+              </button>
+              
+              <div className="page-numbers">
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
+                  <button
+                    key={page}
+                    onClick={() => setCurrentPage(page)}
+                    className={`page-number ${currentPage === page ? 'active' : ''}`}
+                  >
+                    {page}
+                  </button>
+                ))}
               </div>
-            ))
+              
+              <button 
+                onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+                disabled={currentPage === totalPages}
+                className="pagination-btn"
+              >
+                Next
+              </button>
+            </div>
           )}
         </div>
       </div>

@@ -503,76 +503,7 @@
   font-weight: 500;
 }
 
-/* Password Strength Indicator */
-.password-strength-indicator {
-  margin-top: 12px;
-}
 
-.strength-bar-container {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 8px;
-}
-
-.strength-bar {
-  flex: 1;
-  height: 6px;
-  background-color: #e5e7eb;
-  border-radius: 3px;
-  overflow: hidden;
-}
-
-.dark .strength-bar {
-  background-color: #374151;
-}
-
-.strength-fill {
-  height: 100%;
-  transition: width 0.3s ease;
-}
-
-.strength-label {
-  font-size: 12px;
-  font-weight: 600;
-  min-width: 50px;
-  text-align: right;
-}
-
-.requirements-list {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.requirement-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  line-height: 1.4;
-}
-
-.requirement-item.met {
-  color: #10b981;
-}
-
-.requirement-item.unmet {
-  color: #6b7280;
-}
-
-.dark .requirement-item.unmet {
-  color: #9ca3af;
-}
-
-.requirement-icon {
-  font-weight: bold;
-  font-size: 14px;
-}
-
-.requirement-text {
-  flex: 1;
-}
 
 /* Demo Credentials Section */
 .demo-credentials {

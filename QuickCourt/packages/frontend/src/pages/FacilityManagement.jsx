@@ -52,8 +52,8 @@ const FacilityManagement = () => {
   ];
 
   const handleAddCourt = () => {
-    // Handle adding new court
-    console.log('Add new court');
+    // Navigate to add court page
+    navigate('/facility/add-court');
   };
 
   const handleEditCourt = (courtId) => {

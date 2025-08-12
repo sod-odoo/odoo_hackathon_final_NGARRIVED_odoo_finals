@@ -1,291 +1,266 @@
 # QuickCourt Backend API
 
-A comprehensive FastAPI backend for the QuickCourt sports facility booking platform.
+A Flask-based REST API for the QuickCourt sports facility booking platform.
 
-## 🚀 Features
+## Features
 
-- **Authentication & Authorization**: JWT-based authentication with role-based access control
-- **User Management**: User registration, OTP verification, profile management
-- **Facility Management**: Facility creation, approval workflow, court management
-- **Booking System**: Court booking, availability checking, booking management
-- **Admin Dashboard**: Comprehensive admin panel with analytics and user management
-- **Review System**: User reviews and ratings for facilities
-- **Search & Filtering**: Advanced search and filtering capabilities
+- **Authentication**: JWT-based authentication with role-based access control
+- **User Management**: User registration, login, profile management
+- **Facility Management**: CRUD operations for sports facilities and courts
+- **Booking System**: Court booking, availability checking, and booking management
+- **Admin Panel**: Facility approval, user management, and analytics
+- **File Uploads**: Image upload support for facilities and user avatars
 
-## 🛠️ Tech Stack
+## Technology Stack
 
-- **Framework**: FastAPI
-- **Database**: SQLite (development) / PostgreSQL (production)
-- **ORM**: SQLAlchemy
-- **Authentication**: JWT with Python-Jose
-- **Password Hashing**: Passlib with bcrypt
-- **Validation**: Pydantic
-- **Documentation**: Auto-generated with FastAPI
+- **Framework**: Flask 3.0.0
+- **Database**: SQLite (with Flask-SQLAlchemy)
+- **Authentication**: JWT (Flask-JWT-Extended)
+- **Password Hashing**: Bcrypt
+- **CORS**: Flask-CORS for cross-origin requests
+- **Email**: Flask-Mail for notifications
+- **Validation**: Marshmallow for data serialization/deserialization
 
-## 📋 Prerequisites
+## Project Structure
 
-- Python 3.8+
-- pip
-- virtualenv (recommended)
-
-## 🚀 Quick Start
-
-### 1. Clone and Setup
-
-```bash
-cd QuickCourt/packages/backend
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-pip install -r requirements.txt
+```
+packages/backend/
+├── app/
+│   ├── __init__.py          # Flask app factory
+│   ├── models.py            # Database models
+│   ├── auth/               # Authentication routes
+│   ├── facilities/         # Facility management routes
+│   ├── bookings/           # Booking system routes
+│   ├── users/              # User management routes
+│   └── admin/              # Admin panel routes
+├── config.py               # Configuration settings
+├── run.py                  # Application entry point
+├── requirements.txt        # Python dependencies
+└── env.example            # Environment variables template
 ```
 
-### 2. Environment Setup
+## Setup Instructions
 
-Create a `.env` file in the backend directory:
+### 1. Prerequisites
 
-```env
-DATABASE_URL=sqlite:///./quickcourt.db
-SECRET_KEY=your-secret-key-here
-ACCESS_TOKEN_EXPIRE_MINUTES=30
-```
+- Python 3.11 or higher
+- pip (Python package installer)
 
-### 3. Initialize Database
+### 2. Installation
 
-```bash
-python -m app.scripts.seed_db
-```
-
-### 4. Run the Server
-
-```bash
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
-```
-
-The API will be available at `http://localhost:8000`
-
-## 📚 API Documentation
-
-Once the server is running, you can access:
-
-- **Interactive API Docs**: http://localhost:8000/docs
-- **ReDoc Documentation**: http://localhost:8000/redoc
-- **OpenAPI Schema**: http://localhost:8000/openapi.json
-
-## 🔐 Authentication
-
-The API uses JWT-based authentication. To access protected endpoints:
-
-1. Register or login to get an access token
-2. Include the token in the Authorization header:
-   ```
-   Authorization: Bearer <your-access-token>
-   ```
-
-### Sample Login Flow
-
-```bash
-# 1. Register a new user
-curl -X POST "http://localhost:8000/api/auth/signup" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "email": "user@example.com",
-    "password": "password123",
-    "full_name": "John Doe",
-    "role": "user"
-  }'
-
-# 2. Verify OTP (check console for OTP)
-curl -X POST "http://localhost:8000/api/auth/verify-otp" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "email": "user@example.com",
-    "otp": "123456"
-  }'
-
-# 3. Login to get access token
-curl -X POST "http://localhost:8000/api/auth/login" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "email": "user@example.com",
-    "password": "password123"
-  }'
-```
-
-## 👥 User Roles
-
-### 1. User
-- Browse and search facilities
-- Book courts
-- Manage bookings
-- Write reviews
-- Update profile
-
-### 2. Facility Owner
-- Create and manage facilities
-- Add courts and set pricing
-- Manage time slots
-- View booking analytics
-- Approve/reject bookings
-
-### 3. Admin
-- Approve/reject facility registrations
-- Manage users (ban/unban)
-- View system analytics
-- Generate reports
-- Monitor platform activity
-
-## 🏗️ API Endpoints
-
-### Authentication
-- `POST /api/auth/signup` - User registration
-- `POST /api/auth/login` - User login
-- `POST /api/auth/verify-otp` - OTP verification
-- `POST /api/auth/resend-otp` - Resend OTP
-
-### Users
-- `GET /api/users/me` - Get current user profile
-- `PUT /api/users/me` - Update profile
-- `GET /api/users/me/bookings` - Get user bookings
-- `POST /api/users/me/reviews` - Create review
-
-### Facilities
-- `GET /api/facilities/` - List facilities (public)
-- `GET /api/facilities/{id}` - Get facility details
-- `POST /api/facilities/` - Create facility (owner only)
-- `PUT /api/facilities/{id}` - Update facility (owner only)
-
-### Courts
-- `GET /api/facilities/{id}/courts` - Get facility courts
-- `POST /api/facilities/{id}/courts` - Add court (owner only)
-- `PUT /api/facilities/courts/{id}` - Update court (owner only)
-
-### Bookings
-- `POST /api/bookings/` - Create booking
-- `GET /api/bookings/` - List bookings
-- `GET /api/bookings/{id}` - Get booking details
-- `PUT /api/bookings/{id}/cancel` - Cancel booking
-
-### Admin
-- `GET /api/admin/dashboard/stats` - Dashboard statistics
-- `GET /api/admin/facilities/pending` - Pending facilities
-- `PUT /api/admin/facilities/{id}/approve` - Approve facility
-- `GET /api/admin/users` - List users
-- `PUT /api/admin/users/{id}/ban` - Ban user
-
-## 🗄️ Database Schema
-
-### Core Tables
-- **users**: User accounts and profiles
-- **facilities**: Sports facilities
-- **courts**: Individual courts within facilities
-- **bookings**: Court bookings
-- **reviews**: User reviews and ratings
-- **amenities**: Facility amenities
-- **time_slots**: Court availability
-
-### Relationships
-- Users can have multiple bookings
-- Facilities have multiple courts
-- Courts have multiple bookings
-- Facilities have multiple amenities
-- Users can write multiple reviews
-
-## 🔧 Development
-
-### Running Tests
-
-```bash
-# Install test dependencies
-pip install pytest pytest-asyncio httpx
-
-# Run tests
-pytest
-```
-
-### Database Migrations
-
-For production, consider using Alembic for database migrations:
-
-```bash
-pip install alembic
-alembic init alembic
-alembic revision --autogenerate -m "Initial migration"
-alembic upgrade head
-```
-
-### Code Formatting
-
-```bash
-pip install black isort
-black app/
-isort app/
-```
-
-## 🚀 Deployment
-
-### Production Setup
-
-1. **Environment Variables**:
-   ```env
-   DATABASE_URL=postgresql://user:password@localhost/quickcourt
-   SECRET_KEY=your-production-secret-key
-   ACCESS_TOKEN_EXPIRE_MINUTES=30
-   ```
-
-2. **Database**: Use PostgreSQL for production
-
-3. **WSGI Server**: Use Gunicorn with Uvicorn workers
+1. **Navigate to the backend directory:**
    ```bash
-   pip install gunicorn
-   gunicorn app.main:app -w 4 -k uvicorn.workers.UvicornWorker
+   cd packages/backend
    ```
 
-4. **Reverse Proxy**: Use Nginx for static files and SSL termination
+2. **Create a virtual environment:**
+   ```bash
+   python -m venv venv
+   ```
 
-### Docker Deployment
+3. **Activate the virtual environment:**
+   - **Windows:**
+     ```bash
+     venv\Scripts\activate
+     ```
+   - **macOS/Linux:**
+     ```bash
+     source venv/bin/activate
+     ```
 
+4. **Install dependencies:**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+### 3. Environment Configuration
+
+1. **Copy the environment template:**
+   ```bash
+   copy env.example .env
+   ```
+
+2. **Edit `.env` file with your configuration:**
+   ```env
+   # Flask Configuration
+   SECRET_KEY=your-secret-key-here
+   FLASK_DEBUG=True
+
+   # Database Configuration (SQLite)
+   DATABASE_URL=sqlite:///quickcourt.db
+
+   # JWT Configuration
+   JWT_SECRET_KEY=your-jwt-secret-key-here
+
+   # Mail Configuration (optional)
+   MAIL_SERVER=smtp.gmail.com
+   MAIL_PORT=587
+   MAIL_USE_TLS=true
+   MAIL_USERNAME=your-email@gmail.com
+   MAIL_PASSWORD=your-app-password
+   ```
+
+### 4. Database Setup
+
+The database will be automatically created when you first run the application. SQLite database file `quickcourt.db` will be created in the backend directory.
+
+### 5. Running the Application
+
+1. **Development mode:**
+   ```bash
+   python run.py
+   ```
+
+2. **Production mode (using Gunicorn):**
+   ```bash
+   gunicorn -w 4 -b 0.0.0.0:5000 run:app
+   ```
+
+The API will be available at `http://localhost:5000`
+
+## API Endpoints
+
+### Authentication (`/api/v1/auth`)
+- `POST /register` - User registration
+- `POST /login` - User authentication
+- `POST /refresh` - Refresh access token
+- `GET /profile` - Get user profile
+- `PUT /profile` - Update user profile
+- `POST /change-password` - Change password
+- `POST /logout` - User logout
+
+### Facilities (`/api/v1/facilities`)
+- `GET /` - List all approved facilities
+- `POST /` - Create new facility (owners only)
+- `GET /<id>` - Get facility details
+- `PUT /<id>` - Update facility (owner only)
+- `DELETE /<id>` - Delete facility (owner only)
+- `GET /featured` - Get featured facilities
+
+### Bookings (`/api/v1/bookings`)
+- `GET /` - Get user bookings
+- `POST /` - Create new booking
+- `GET /<id>` - Get booking details
+- `PUT /<id>` - Update booking
+- `DELETE /<id>` - Cancel booking
+- `GET /availability/<court_id>` - Check court availability
+
+### Users (`/api/v1/users`)
+- `GET /me` - Get current user profile
+- `PUT /me` - Update current user profile
+- `GET /me/facilities` - Get user's owned facilities
+
+### Admin (`/api/v1/admin`)
+- `GET /dashboard` - Admin dashboard statistics
+- `GET /facilities/pending` - Get pending facility approvals
+- `POST /facilities/<id>/approve` - Approve facility
+- `POST /facilities/<id>/reject` - Reject facility
+- `GET /users` - List all users
+- `POST /users/<id>/ban` - Ban user
+- `POST /users/<id>/unban` - Unban user
+
+## Database Models
+
+### User
+- Basic user information (name, email, password)
+- Role-based access control (user, owner, admin)
+- Profile management and avatar support
+
+### Facility
+- Sports facility information (name, description, address)
+- Approval status management
+- Owner relationship and contact details
+
+### Court
+- Individual court details within facilities
+- Sport type specification
+- Pricing and availability settings
+
+### Booking
+- Court reservation system
+- Time slot management
+- Payment status tracking
+
+### Review
+- User feedback system
+- Rating and comment support
+- Facility and user relationships
+
+### Amenity
+- Facility features and services
+- Icon support for UI display
+- Many-to-many relationship with facilities
+
+## Development Guidelines
+
+### Code Style
+- Follow PEP 8 Python style guidelines
+- Use meaningful variable and function names
+- Add docstrings for complex functions
+
+### Error Handling
+- Use proper HTTP status codes
+- Return consistent error response format
+- Log errors appropriately
+
+### Security
+- Validate all input data
+- Use parameterized queries (SQLAlchemy handles this)
+- Implement proper authentication and authorization
+- Sanitize file uploads
+
+### Testing
+- Write unit tests for models and routes
+- Test API endpoints with different user roles
+- Validate data integrity and constraints
+
+## Deployment
+
+### Production Considerations
+- Use environment variables for sensitive data
+- Set `FLASK_DEBUG=False` in production
+- Use HTTPS in production
+- Implement proper logging
+- Set up monitoring and health checks
+
+### Docker Support
 ```dockerfile
-FROM python:3.9-slim
-
+FROM python:3.11-slim
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install -r requirements.txt
-
 COPY . .
-EXPOSE 8000
-
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+EXPOSE 5000
+CMD ["gunicorn", "-w", "4", "-b", "0.0.0.0:5000", "run:app"]
 ```
 
-## 📊 Sample Data
+## Troubleshooting
 
-The seeding script creates:
+### Common Issues
 
-- **3 Users**: Admin, Facility Owner, Regular User
-- **3 Facilities**: Elite Sports Center, Community Sports Hub, Pro Tennis Academy
-- **9 Courts**: Badminton, Tennis, Table Tennis courts
-- **10 Amenities**: Parking, Shower, WiFi, etc.
+1. **Database not created:**
+   - Ensure you have write permissions in the backend directory
+   - Check that SQLAlchemy is properly initialized
 
-### Sample Credentials
-- **Admin**: admin@quickcourt.com / admin123
-- **Facility Owner**: owner@quickcourt.com / owner123
-- **User**: user@quickcourt.com / user123
+2. **Import errors:**
+   - Verify virtual environment is activated
+   - Check that all dependencies are installed
 
-## 🤝 Contributing
+3. **CORS issues:**
+   - Ensure Flask-CORS is properly configured
+   - Check frontend URL in CORS configuration
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests
-5. Submit a pull request
+4. **JWT token issues:**
+   - Verify JWT_SECRET_KEY is set
+   - Check token expiration settings
 
-## 📄 License
+## Contributing
 
-This project is licensed under the MIT License.
+1. Follow the established code structure
+2. Add tests for new features
+3. Update documentation as needed
+4. Use meaningful commit messages
 
-## 🆘 Support
+## License
 
-For support and questions:
-- Check the API documentation at `/docs`
-- Review the code comments
-- Open an issue on GitHub
+This project is part of the QuickCourt platform.

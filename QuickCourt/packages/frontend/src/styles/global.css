@@ -61,7 +61,6 @@ html {
 body {
   font-family: 'Lexend', 'Noto Sans', sans-serif;
   font-weight: 400;
-  overflow-x: hidden;
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
@@ -107,6 +106,7 @@ body.dark-theme {
   max-width: 960px;
   padding: 20px;
   flex: 1;
+  margin: 0 auto;
 }
 
 /* Page Wrapper */
@@ -436,9 +436,9 @@ select.form-input {
 .px-4 { padding-left: 16px; padding-right: 16px; }
 .py-4 { padding-top: 16px; padding-bottom: 16px; }
 
-.m-2 { margin: 8px; }
-.m-3 { margin: 12px; }
-.m-4 { margin: 16px; }
+.m-2 { margin: 2px; }
+.m-3 { margin: 3px; }
+.m-4 { margin: 4px; }
 
 .mb-4 { margin-bottom: 16px; }
 .mt-4 { margin-top: 16px; }
@@ -495,4 +495,50 @@ html {
 
 ::-webkit-scrollbar-thumb:hover {
   background: #5bb3a4;
+}
+
+/* Dashboard specific styles */
+.dashboard-container {
+  min-height: 100vh;
+  background-color: #f9fbfb;
+}
+
+.dark-theme .dashboard-container {
+  background-color: #141f1d;
+}
+
+/* Fix for layout issues */
+.layout-content-container {
+  overflow: visible;
+  min-height: auto;
+}
+
+/* Ensure proper spacing for dashboard elements */
+.dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.dashboard-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .layout-content-container {
+    padding: 16px;
+  }
+  
+  .dashboard-stats {
+    grid-template-columns: 1fr;
+  }
+  
+  .dashboard-charts {
+    grid-template-columns: 1fr;
+  }
 }
