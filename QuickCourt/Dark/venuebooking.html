@@ -1,0 +1,356 @@
+<html>
+  <head>
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="" />
+    <link
+      rel="stylesheet"
+      as="style"
+      onload="this.rel='stylesheet'"
+      href="https://fonts.googleapis.com/css2?display=swap&amp;family=Noto+Sans%3Awght%40400%3B500%3B700%3B900&amp;family=Plus+Jakarta+Sans%3Awght%40400%3B500%3B700%3B800"
+    />
+
+    <title>Stitch Design</title>
+    <link rel="icon" type="image/x-icon" href="data:image/x-icon;base64," />
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  </head>
+  <body>
+    <div
+      class="relative flex size-full min-h-screen flex-col bg-[#141f1d] dark group/design-root overflow-x-hidden"
+      style="--checkbox-tick-svg: url('data:image/svg+xml,%3csvg viewBox=%270 0 16 16%27 fill=%27rgb(20,31,29)%27 xmlns=%27http://www.w3.org/2000/svg%27%3e%3cpath d=%27M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z%27/%3e%3c/svg%3e'); --radio-dot-svg: url('data:image/svg+xml,%3csvg viewBox=%270 0 16 16%27 fill=%27rgb(103,204,189)%27 xmlns=%27http://www.w3.org/2000/svg%27%3e%3ccircle cx=%278%27 cy=%278%27 r=%273%27/%3e%3c/svg%3e'); --select-button-svg: url('data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2724px%27 height=%2724px%27 fill=%27rgb(157,190,185)%27 viewBox=%270 0 256 256%27%3e%3cpath d=%27M181.66,170.34a8,8,0,0,1,0,11.32l-48,48a8,8,0,0,1-11.32,0l-48-48a8,8,0,0,1,11.32-11.32L128,212.69l42.34-42.35A8,8,0,0,1,181.66,170.34Zm-96-84.68L128,43.31l42.34,42.35a8,8,0,0,0,11.32-11.32l-48-48a8,8,0,0,0-11.32,0l-48,48A8,8,0,0,0,85.66,85.66Z%27%3e%3c/path%3e%3c/svg%3e'); font-family: &quot;Plus Jakarta Sans&quot;, &quot;Noto Sans&quot;, sans-serif;"
+    >
+      <div class="layout-container flex h-full grow flex-col">
+        <header class="flex items-center justify-between whitespace-nowrap border-b border-solid border-b-[#2b403d] px-10 py-3">
+          <div class="flex items-center gap-4 text-white">
+            <div class="size-4">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M24 4H42V17.3333V30.6667H24V44H6V30.6667V17.3333H24V4Z" fill="currentColor"></path>
+              </svg>
+            </div>
+            <h2 class="text-white text-lg font-bold leading-tight tracking-[-0.015em]">QUICKCOURT</h2>
+          </div>
+          <div class="flex flex-1 justify-end gap-8">
+            <div class="flex items-center gap-9"><a class="text-white text-sm font-medium leading-normal" href="#">Book</a></div>
+            <div class="flex gap-2">
+              <button
+                class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-[#67ccbd] text-[#141f1d] text-sm font-bold leading-normal tracking-[0.015em]"
+              >
+                <span class="truncate">Sign Up</span>
+              </button>
+              <button
+                class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-[#2b403d] text-white text-sm font-bold leading-normal tracking-[0.015em]"
+              >
+                <span class="truncate">Login</span>
+              </button>
+              <button
+                class="flex max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 bg-[#2b403d] text-white gap-2 text-sm font-bold leading-normal tracking-[0.015em] min-w-0 px-2.5"
+              >
+                <div class="text-white" data-icon="ShoppingCart" data-size="20px" data-weight="regular">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" fill="currentColor" viewBox="0 0 256 256">
+                    <path
+                      d="M222.14,58.87A8,8,0,0,0,216,56H54.68L49.79,29.14A16,16,0,0,0,34.05,16H16a8,8,0,0,0,0,16h18L59.56,172.29a24,24,0,0,0,5.33,11.27,28,28,0,1,0,44.4,8.44h45.42A27.75,27.75,0,0,0,152,204a28,28,0,1,0,28-28H83.17a8,8,0,0,1-7.87-6.57L72.13,152h116a24,24,0,0,0,23.61-19.71l12.16-66.86A8,8,0,0,0,222.14,58.87ZM96,204a12,12,0,1,1-12-12A12,12,0,0,1,96,204Zm96,0a12,12,0,1,1-12-12A12,12,0,0,1,192,204Zm4-74.57A8,8,0,0,1,188.1,136H69.22L57.59,72H206.41Z"
+                    ></path>
+                  </svg>
+                </div>
+              </button>
+              <button
+                class="flex max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 bg-[#2b403d] text-white gap-2 text-sm font-bold leading-normal tracking-[0.015em] min-w-0 px-2.5"
+              >
+                <div class="text-white" data-icon="Bell" data-size="20px" data-weight="regular">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" fill="currentColor" viewBox="0 0 256 256">
+                    <path
+                      d="M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.81a40,40,0,0,0,78.38,0H208a16,16,0,0,0,13.8-24.06ZM128,216a24,24,0,0,1-22.62-16h45.24A24,24,0,0,1,128,216ZM48,184c7.7-13.24,16-43.92,16-80a64,64,0,1,1,128,0c0,36.05,8.28,66.73,16,80Z"
+                    ></path>
+                  </svg>
+                </div>
+              </button>
+            </div>
+            <div
+              class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10"
+              style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAyeQ4OX-nalSEf0OT7bUqhkuFeIitH-JdpW4wizf3dFk1lrTilkL0iU7G88yV9bkMcCu27QYtuAjmHfr1KUmIsV4J8fkDLRZuUI1oIXr-O7E7NT8DLrmrGaszr1Mqk9ng5SD-JQUHmC2BkGss7M2gkVDjNB8AwRksmShSb685-glwEiQPMvS_PVUesnGPpYe326oMxwJzKjrGDqj39EMK22X8avuVtnEi5CKUwWdVZknFfabRdHKZAW31ODOgiMmMYxQrPS3x1TpMK");'
+            ></div>
+          </div>
+        </header>
+        <div class="gap-1 px-6 flex flex-1 justify-center py-5">
+          <div class="layout-content-container flex flex-col w-80">
+            <div class="px-4 py-3">
+              <label class="flex flex-col min-w-40 h-12 w-full">
+                <div class="flex w-full flex-1 items-stretch rounded-lg h-full">
+                  <div
+                    class="text-[#9dbeb9] flex border-none bg-[#2b403d] items-center justify-center pl-4 rounded-l-lg border-r-0"
+                    data-icon="MagnifyingGlass"
+                    data-size="24px"
+                    data-weight="regular"
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+                      <path
+                        d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"
+                      ></path>
+                    </svg>
+                  </div>
+                  <input
+                    placeholder="Search by venue name"
+                    class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-white focus:outline-0 focus:ring-0 border-none bg-[#2b403d] focus:border-none h-full placeholder:text-[#9dbeb9] px-4 rounded-l-none border-l-0 pl-2 text-base font-normal leading-normal"
+                    value=""
+                  />
+                </div>
+              </label>
+            </div>
+            <h3 class="text-white text-lg font-bold leading-tight tracking-[-0.015em] px-4 pb-2 pt-4">Sport Type</h3>
+            <div class="flex flex-col gap-3 p-4">
+              <label class="flex items-center gap-4 rounded-lg border border-solid border-[#3d5c57] p-[15px]">
+                <input
+                  type="radio"
+                  class="h-5 w-5 border-2 border-[#3d5c57] bg-transparent text-transparent checked:border-[#67ccbd] checked:bg-[image:--radio-dot-svg] focus:outline-none focus:ring-0 focus:ring-offset-0 checked:focus:border-[#67ccbd]"
+                  name="d35f101d-9273-4618-b9b6-d754307baa1c"
+                  checked=""
+                />
+                <div class="flex grow flex-col"><p class="text-white text-sm font-medium leading-normal">Badminton</p></div>
+              </label>
+              <label class="flex items-center gap-4 rounded-lg border border-solid border-[#3d5c57] p-[15px]">
+                <input
+                  type="radio"
+                  class="h-5 w-5 border-2 border-[#3d5c57] bg-transparent text-transparent checked:border-[#67ccbd] checked:bg-[image:--radio-dot-svg] focus:outline-none focus:ring-0 focus:ring-offset-0 checked:focus:border-[#67ccbd]"
+                  name="d35f101d-9273-4618-b9b6-d754307baa1c"
+                />
+                <div class="flex grow flex-col"><p class="text-white text-sm font-medium leading-normal">Tennis</p></div>
+              </label>
+              <label class="flex items-center gap-4 rounded-lg border border-solid border-[#3d5c57] p-[15px]">
+                <input
+                  type="radio"
+                  class="h-5 w-5 border-2 border-[#3d5c57] bg-transparent text-transparent checked:border-[#67ccbd] checked:bg-[image:--radio-dot-svg] focus:outline-none focus:ring-0 focus:ring-offset-0 checked:focus:border-[#67ccbd]"
+                  name="d35f101d-9273-4618-b9b6-d754307baa1c"
+                />
+                <div class="flex grow flex-col"><p class="text-white text-sm font-medium leading-normal">Basketball</p></div>
+              </label>
+              <label class="flex items-center gap-4 rounded-lg border border-solid border-[#3d5c57] p-[15px]">
+                <input
+                  type="radio"
+                  class="h-5 w-5 border-2 border-[#3d5c57] bg-transparent text-transparent checked:border-[#67ccbd] checked:bg-[image:--radio-dot-svg] focus:outline-none focus:ring-0 focus:ring-offset-0 checked:focus:border-[#67ccbd]"
+                  name="d35f101d-9273-4618-b9b6-d754307baa1c"
+                />
+                <div class="flex grow flex-col"><p class="text-white text-sm font-medium leading-normal">Football</p></div>
+              </label>
+              <label class="flex items-center gap-4 rounded-lg border border-solid border-[#3d5c57] p-[15px]">
+                <input
+                  type="radio"
+                  class="h-5 w-5 border-2 border-[#3d5c57] bg-transparent text-transparent checked:border-[#67ccbd] checked:bg-[image:--radio-dot-svg] focus:outline-none focus:ring-0 focus:ring-offset-0 checked:focus:border-[#67ccbd]"
+                  name="d35f101d-9273-4618-b9b6-d754307baa1c"
+                />
+                <div class="flex grow flex-col"><p class="text-white text-sm font-medium leading-normal">Cricket</p></div>
+              </label>
+            </div>
+            <h3 class="text-white text-lg font-bold leading-tight tracking-[-0.015em] px-4 pb-2 pt-4">Price Range</h3>
+            <div class="@container">
+              <div class="relative flex w-full flex-col items-start justify-between gap-3 p-4 @[480px]:flex-row">
+                <p class="text-white text-base font-medium leading-normal w-full shrink-[3]">₹0 - ₹15,000/hour</p>
+                <div class="flex h-[38px] w-full pt-1.5">
+                  <div class="flex h-1 w-full rounded-sm bg-[#3d5c57] pl-[60%] pr-[15%]">
+                    <div class="relative">
+                      <div class="absolute -left-3 -top-1.5 flex flex-col items-center gap-1">
+                        <div class="size-4 rounded-full bg-[#67ccbd]"></div>
+                        <p class="text-white text-sm font-normal leading-normal">0</p>
+                      </div>
+                    </div>
+                    <div class="h-1 flex-1 rounded-sm bg-[#67ccbd]"></div>
+                    <div class="relative">
+                      <div class="absolute -left-3 -top-1.5 flex flex-col items-center gap-1">
+                        <div class="size-4 rounded-full bg-[#67ccbd]"></div>
+                        <p class="text-white text-sm font-normal leading-normal">15,000</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <h3 class="text-white text-lg font-bold leading-tight tracking-[-0.015em] px-4 pb-2 pt-4">Venue Type</h3>
+            <div class="flex px-4 py-3">
+              <div class="flex h-10 flex-1 items-center justify-center rounded-lg bg-[#2b403d] p-1">
+                <label
+                  class="flex cursor-pointer h-full grow items-center justify-center overflow-hidden rounded-lg px-2 has-[:checked]:bg-[#141f1d] has-[:checked]:shadow-[0_0_4px_rgba(0,0,0,0.1)] has-[:checked]:text-white text-[#9dbeb9] text-sm font-medium leading-normal"
+                >
+                  <span class="truncate">Indoor</span>
+                  <input type="radio" name="5b1987cc-5a1f-4fd4-9c04-992aec4b5535" class="invisible w-0" value="Indoor" checked="" />
+                </label>
+                <label
+                  class="flex cursor-pointer h-full grow items-center justify-center overflow-hidden rounded-lg px-2 has-[:checked]:bg-[#141f1d] has-[:checked]:shadow-[0_0_4px_rgba(0,0,0,0.1)] has-[:checked]:text-white text-[#9dbeb9] text-sm font-medium leading-normal"
+                >
+                  <span class="truncate">Outdoor</span>
+                  <input type="radio" name="5b1987cc-5a1f-4fd4-9c04-992aec4b5535" class="invisible w-0" value="Outdoor" />
+                </label>
+              </div>
+            </div>
+            <h3 class="text-white text-lg font-bold leading-tight tracking-[-0.015em] px-4 pb-2 pt-4">Rating</h3>
+            <div class="px-4">
+              <label class="flex gap-x-3 py-3 flex-row">
+                <input
+                  type="checkbox"
+                  class="h-5 w-5 rounded border-[#3d5c57] border-2 bg-transparent text-[#67ccbd] checked:bg-[#67ccbd] checked:border-[#67ccbd] checked:bg-[image:--checkbox-tick-svg] focus:ring-0 focus:ring-offset-0 focus:border-[#3d5c57] focus:outline-none"
+                />
+                <p class="text-white text-base font-normal leading-normal">5★</p>
+              </label>
+              <label class="flex gap-x-3 py-3 flex-row">
+                <input
+                  type="checkbox"
+                  class="h-5 w-5 rounded border-[#3d5c57] border-2 bg-transparent text-[#67ccbd] checked:bg-[#67ccbd] checked:border-[#67ccbd] checked:bg-[image:--checkbox-tick-svg] focus:ring-0 focus:ring-offset-0 focus:border-[#3d5c57] focus:outline-none"
+                />
+                <p class="text-white text-base font-normal leading-normal">4★ &amp; up</p>
+              </label>
+              <label class="flex gap-x-3 py-3 flex-row">
+                <input
+                  type="checkbox"
+                  class="h-5 w-5 rounded border-[#3d5c57] border-2 bg-transparent text-[#67ccbd] checked:bg-[#67ccbd] checked:border-[#67ccbd] checked:bg-[image:--checkbox-tick-svg] focus:ring-0 focus:ring-offset-0 focus:border-[#3d5c57] focus:outline-none"
+                />
+                <p class="text-white text-base font-normal leading-normal">3★ &amp; up</p>
+              </label>
+            </div>
+            <h3 class="text-white text-lg font-bold leading-tight tracking-[-0.015em] px-4 pb-2 pt-4">Facilities</h3>
+            <div class="px-4">
+              <label class="flex gap-x-3 py-3 flex-row">
+                <input
+                  type="checkbox"
+                  class="h-5 w-5 rounded border-[#3d5c57] border-2 bg-transparent text-[#67ccbd] checked:bg-[#67ccbd] checked:border-[#67ccbd] checked:bg-[image:--checkbox-tick-svg] focus:ring-0 focus:ring-offset-0 focus:border-[#3d5c57] focus:outline-none"
+                />
+                <p class="text-white text-base font-normal leading-normal">Parking</p>
+              </label>
+              <label class="flex gap-x-3 py-3 flex-row">
+                <input
+                  type="checkbox"
+                  class="h-5 w-5 rounded border-[#3d5c57] border-2 bg-transparent text-[#67ccbd] checked:bg-[#67ccbd] checked:border-[#67ccbd] checked:bg-[image:--checkbox-tick-svg] focus:ring-0 focus:ring-offset-0 focus:border-[#3d5c57] focus:outline-none"
+                />
+                <p class="text-white text-base font-normal leading-normal">Changing Rooms</p>
+              </label>
+              <label class="flex gap-x-3 py-3 flex-row">
+                <input
+                  type="checkbox"
+                  class="h-5 w-5 rounded border-[#3d5c57] border-2 bg-transparent text-[#67ccbd] checked:bg-[#67ccbd] checked:border-[#67ccbd] checked:bg-[image:--checkbox-tick-svg] focus:ring-0 focus:ring-offset-0 focus:border-[#3d5c57] focus:outline-none"
+                />
+                <p class="text-white text-base font-normal leading-normal">Floodlights</p>
+              </label>
+              <label class="flex gap-x-3 py-3 flex-row">
+                <input
+                  type="checkbox"
+                  class="h-5 w-5 rounded border-[#3d5c57] border-2 bg-transparent text-[#67ccbd] checked:bg-[#67ccbd] checked:border-[#67ccbd] checked:bg-[image:--checkbox-tick-svg] focus:ring-0 focus:ring-offset-0 focus:border-[#3d5c57] focus:outline-none"
+                />
+                <p class="text-white text-base font-normal leading-normal">Coaching Available</p>
+              </label>
+            </div>
+            <div class="flex px-4 py-3 justify-end">
+              <button
+                class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-[#2b403d] text-white text-sm font-bold leading-normal tracking-[0.015em]"
+              >
+                <span class="truncate">Clear Filters</span>
+              </button>
+            </div>
+          </div>
+          <div class="layout-content-container flex flex-col max-w-[960px] flex-1">
+            <div class="flex flex-wrap gap-2 p-4">
+              <a class="text-[#9dbeb9] text-base font-medium leading-normal" href="#">Home</a>
+              <span class="text-[#9dbeb9] text-base font-medium leading-normal">/</span>
+              <span class="text-white text-base font-medium leading-normal">See Venues</span>
+            </div>
+            <div class="flex flex-wrap justify-between gap-3 p-4">
+              <div class="flex min-w-72 flex-col gap-3">
+                <p class="text-white tracking-light text-[32px] font-bold leading-tight">Sports Venues in Ahmedabad</p>
+                <p class="text-[#9dbeb9] text-sm font-normal leading-normal">Discover and Book Nearby Venues</p>
+              </div>
+            </div>
+            <div class="flex max-w-[480px] flex-wrap items-end gap-4 px-4 py-3">
+              <label class="flex flex-col min-w-40 flex-1">
+                <select
+                  class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-white focus:outline-0 focus:ring-0 border border-[#3d5c57] bg-[#1f2e2c] focus:border-[#3d5c57] h-14 bg-[image:--select-button-svg] placeholder:text-[#9dbeb9] p-[15px] text-base font-normal leading-normal"
+                >
+                  <option value="one">Sort By</option>
+                  <option value="two">two</option>
+                  <option value="three">three</option>
+                </select>
+              </label>
+            </div>
+            <div class="grid grid-cols-[repeat(auto-fit,minmax(158px,1fr))] gap-3 p-4">
+              <div class="flex flex-col gap-3 pb-3">
+                <div
+                  class="w-full bg-center bg-no-repeat aspect-video bg-cover rounded-lg"
+                  style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuC-44hRQXKg05wZhPVooNIWzKy-MEkPA0Chof-i_Uy88t0RH5fPpoVBPgnA1zgfZazX7oF1jdqT3h0cMvnB8czCN22oSUB5AjZ4BaJ2uAFFdIlVqKMyD-M7i5f4kBjKbMQ_q6zMp6i1vV1XgBQ-nWB7c7-vRGvYZ38UUy-m51OSqLAy51kXYhw7EVztv6QbMkGJf5n194283wJRutXLXFYdTSQ2t0x438Q5yuP9-uagbjseuaDFu3j8TSyw7GSsxV-85DBjZvrwxmpj");'
+                ></div>
+                <div>
+                  <p class="text-white text-base font-medium leading-normal">Elite Badminton Academy</p>
+                  <p class="text-[#9dbeb9] text-sm font-normal leading-normal">4.8 ★ (120 reviews)</p>
+                </div>
+              </div>
+              <div class="flex flex-col gap-3 pb-3">
+                <div
+                  class="w-full bg-center bg-no-repeat aspect-video bg-cover rounded-lg"
+                  style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAfvwHWcSYvDraNU3EgngMxDZp9Kmd1Hx3lf12WPgTnaW4ocWtAuOvwANvCv2cDT-x7FJ7zQbHjbJtLRvSn1JkzWNIO0_MLy5kWbuUuvK4jhBblap_nF60S9V9fSrWqgGZjERjpE17vI_3nhQywjpQ0_HakBZcJgkGaMz8G3lGFToWiAy2j2sOk2wmfmyGke2zgB7TePvb0TwSly0cgS8__Cl2qo0oXoaGfOGeWWHj6r2M9eqYv_5uspKSOgZV8X6fgKta2jmUDTXZ-");'
+                ></div>
+                <div>
+                  <p class="text-white text-base font-medium leading-normal">Smash Zone</p>
+                  <p class="text-[#9dbeb9] text-sm font-normal leading-normal">4.5 ★ (85 reviews)</p>
+                </div>
+              </div>
+              <div class="flex flex-col gap-3 pb-3">
+                <div
+                  class="w-full bg-center bg-no-repeat aspect-video bg-cover rounded-lg"
+                  style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAr5IRfczF8RIXo2M68t7-coSZ6AVMDnX4Rcgax4a6ehIHj9KAO58GOo9Awf1j6tuQjREXNdKs1AaXgReQSXt3VK4H7c36kvRgFKC4CFJIgk7A0qH1OBCqz68m48WwhZjI92YL6_ubORCuu5EjzD1Ss4i4RDPgNj-n0sS4EK1YUS7w0eRXzNH0oCnUcSc_xPSEsV1PbycjDKS3NVMDT-aWtpdxejjXEWD5FmMaP77KPYjFlUt3TQ63F1pBDarKcv2dDavnPr82J5gWE");'
+                ></div>
+                <div>
+                  <p class="text-white text-base font-medium leading-normal">Victory Sports Arena</p>
+                  <p class="text-[#9dbeb9] text-sm font-normal leading-normal">4.9 ★ (150 reviews)</p>
+                </div>
+              </div>
+              <div class="flex flex-col gap-3 pb-3">
+                <div
+                  class="w-full bg-center bg-no-repeat aspect-video bg-cover rounded-lg"
+                  style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCNN1GX5_1gX-nAfhAYz0njcPX_I37LNjphcuTGMZ4vFOOvqgwi-qBkI4d9NZ_51YUbgQXWUo3avIBWglgewOpmoE_vKvroGUMr0uWRnyOZ5qq6CwrfDueOojeexhy7tb6EZrrSCO1Yt9QES20tMtt8Q5lr6VOrBpgznh1p7ze90FVT0StGIKrZoLWiD8sv2_6oIuQI6eYsNKLFqh9lGOiewMWAZyD_OnomyyNNqzBDk4S73wbvP8fEfpfOOtLiZTO9_sonmzwydE-5");'
+                ></div>
+                <div>
+                  <p class="text-white text-base font-medium leading-normal">Ace Tennis Club</p>
+                  <p class="text-[#9dbeb9] text-sm font-normal leading-normal">4.7 ★ (110 reviews)</p>
+                </div>
+              </div>
+              <div class="flex flex-col gap-3 pb-3">
+                <div
+                  class="w-full bg-center bg-no-repeat aspect-video bg-cover rounded-lg"
+                  style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuA_r9rHdy2Kgp8UFHPbFHisx1-Fxbfnqh7AArerhaFMVXSBqUV7wNVtqpS7HW5Q7AWyg01hvd5dCYgSiCfyu8THOxU5WV_Ovjqg_0kvF8Jq6oIN3keAEMlzsSR6k0NrtTNaTaNhh-bMlGQSdMj9k9Y_O2WQChFzM9LdujQPFfQqIdlI7-eZfjEFA3jT67G7AUL6ujhxJOUUkvVodCIgh7pQ3SeBh30kMkZ-6SlfSsK2hc8KhsLvn4_B5YEEWdrAW8cnTGjTX2tngeKw");'
+                ></div>
+                <div>
+                  <p class="text-white text-base font-medium leading-normal">Goal Getters Football Field</p>
+                  <p class="text-[#9dbeb9] text-sm font-normal leading-normal">4.6 ★ (95 reviews)</p>
+                </div>
+              </div>
+              <div class="flex flex-col gap-3 pb-3">
+                <div
+                  class="w-full bg-center bg-no-repeat aspect-video bg-cover rounded-lg"
+                  style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCK3LOQ-eQWJI11UZ19wAaPzXN-EhUpar29QPGa9Os4kRlxiVQvPmX6xVk5xUASBysTEFQqJ17r97K2KCUPrT13x53Ewc44JUKK2XNfmRGjT3SnO0BjToT6_1Z08YEkXWvr-b-YZLWbHa2o7VlTjILjhDrxOJ3EmdVy3v5iUNEz6WmuE44DqFvN0SKQED3yIo7aMu_lVNTPg5dIEBjtHYxvyPM0mQrC4DumGliyfY59Te2Lh3kXo3BiOZ8W_k4ZfK3qyzjL2SdCXFbK");'
+                ></div>
+                <div>
+                  <p class="text-white text-base font-medium leading-normal">Sixers Cricket Ground</p>
+                  <p class="text-[#9dbeb9] text-sm font-normal leading-normal">4.4 ★ (70 reviews)</p>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center justify-center p-4">
+              <a href="#" class="flex size-10 items-center justify-center">
+                <div class="text-white" data-icon="CaretLeft" data-size="18px" data-weight="regular">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18px" height="18px" fill="currentColor" viewBox="0 0 256 256">
+                    <path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"></path>
+                  </svg>
+                </div>
+              </a>
+              <a class="text-sm font-bold leading-normal tracking-[0.015em] flex size-10 items-center justify-center text-white rounded-full bg-[#2b403d]" href="#">1</a>
+              <a class="text-sm font-normal leading-normal flex size-10 items-center justify-center text-white rounded-full" href="#">2</a>
+              <a class="text-sm font-normal leading-normal flex size-10 items-center justify-center text-white rounded-full" href="#">3</a>
+              <a class="text-sm font-normal leading-normal flex size-10 items-center justify-center text-white rounded-full" href="#">4</a>
+              <a class="text-sm font-normal leading-normal flex size-10 items-center justify-center text-white rounded-full" href="#">5</a>
+              <a href="#" class="flex size-10 items-center justify-center">
+                <div class="text-white" data-icon="CaretRight" data-size="18px" data-weight="regular">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18px" height="18px" fill="currentColor" viewBox="0 0 256 256">
+                    <path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"></path>
+                  </svg>
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
