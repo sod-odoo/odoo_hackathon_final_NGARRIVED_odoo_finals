@@ -1,19 +1,19 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
-import { useAuth } from '../contexts/AuthContext';
+import PasswordStrengthIndicator from '../components/PasswordStrengthIndicator';
+import { validatePassword } from '../utils/passwordValidation';
 import './Auth.css';
 
 const SignUp = () => {
   const { isDark } = useTheme();
-  const { login } = useAuth();
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
     password: '',
     confirmPassword: '',
-    role: 'user' // Default role - matches backend UserRole.USER
+    role: 'customer' // Default role
   });
   const [errors, setErrors] = useState({});
   const [showPassword, setShowPassword] = useState(false);
@@ -29,10 +29,11 @@ const SignUp = () => {
 
   // Check if form is ready to submit
   const isFormValid = () => {
+    const passwordValidation = validatePassword(formData.password);
     return (
       formData.fullName.trim() &&
       formData.email.trim() &&
-      formData.password.trim() &&
+      passwordValidation.isValid &&
       formData.password === formData.confirmPassword
     );
   };
@@ -57,8 +58,9 @@ const SignUp = () => {
     setErrors({});
     
     // Validate password strength
-    if (formData.password.length < 6) {
-      setErrors({ password: 'Password must be at least 6 characters long' });
+    const passwordValidation = validatePassword(formData.password);
+    if (!passwordValidation.isValid) {
+      setErrors({ password: 'Password does not meet requirements' });
       return;
     }
     
@@ -70,54 +72,27 @@ const SignUp = () => {
     
     setIsLoading(true);
     
-    try {
-      // Map frontend role to backend role
-      const backendRole = formData.role === 'facility-owner' ? 'facility_owner' : 'user';
-      
-      // Call backend API
-      const response = await fetch('http://localhost:8000/api/auth/signup', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          email: formData.email,
-          password: formData.password,
-          full_name: formData.fullName,
-          role: backendRole
-        }),
-      });
-      
-      const data = await response.json();
-      
-      if (response.ok) {
-        // Store user data and token in localStorage
-        localStorage.setItem('userRole', formData.role);
-        localStorage.setItem('userEmail', formData.email);
-        localStorage.setItem('userFullName', formData.fullName);
-        localStorage.setItem('userId', data.user_id);
-        localStorage.setItem('authToken', data.access_token);
-        
-        // Show success message and redirect based on role
-        if (formData.role === 'facility-owner') {
-          navigate('/facility/dashboard');
-        } else {
-          navigate('/dashboard');
-        }
-      } else {
-        setErrors({ 
-          general: data.detail || 'Signup failed. Please try again.' 
-        });
-      }
-      
-    } catch (error) {
-      console.error('Signup error:', error);
-      setErrors({ 
-        general: 'Network error. Please try again.' 
-      });
-    } finally {
+    // Simulate API call
+    setTimeout(() => {
       setIsLoading(false);
-    }
+      
+      // Store user role in localStorage for role-based access control
+      localStorage.setItem('userRole', formData.role);
+      localStorage.setItem('userEmail', formData.email);
+      localStorage.setItem('userFullName', formData.fullName);
+      
+      // Redirect based on role
+      if (formData.role === 'facility-owner') {
+        // Facility owners need to complete their profile first
+        navigate('/facility/setup');
+      } else if (formData.role === 'admin') {
+        // Admin users go to facility dashboard for now
+        navigate('/facility/dashboard');
+      } else {
+        // Regular customers go through email verification
+        navigate('/verification');
+      }
+    }, 1000);
   };
 
   const EyeIcon = () => (
@@ -223,6 +198,7 @@ const SignUp = () => {
                   <EyeIcon />
                 </button>
               </div>
+              <PasswordStrengthIndicator password={formData.password} />
               {errors.password && <div className="error-message">{errors.password}</div>}
             </div>
 

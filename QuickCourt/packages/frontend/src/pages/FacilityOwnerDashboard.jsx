@@ -1,28 +1,12 @@
 import React, { useState } from 'react';
 import { useTheme } from '../contexts/ThemeContext';
-import FacilityLayout from '../components/facility/FacilityLayout';
+import { mockAnalytics, getFacilityMetrics, getPeakHours, getCourtPerformance } from '../data/mockAnalytics';
 import './FacilityOwnerDashboard.css';
 
 const FacilityOwnerDashboard = () => {
   const { isDark } = useTheme();
   const [dateRange, setDateRange] = useState('week'); // week, month, year
-  
-  // Placeholder data - replace with actual API calls
-  const metrics = {
-    totalBookings: 0,
-    activeCourts: 0,
-    totalEarnings: 0,
-    occupancyRate: 0
-  };
-
-  // Placeholder data for charts - replace with actual API calls
-  const chartData = {
-    dailyBookings: [],
-    monthlyBookings: [],
-    peakHours: [],
-    recentBookings: [],
-    maintenanceSchedule: []
-  };
+  const metrics = getFacilityMetrics();
 
   // KPI Card Component
   const KPICard = ({ title, value, subtitle, trend }) => (
@@ -52,25 +36,24 @@ const FacilityOwnerDashboard = () => {
   );
 
   return (
-    <FacilityLayout>
-      <div className={`facility-dashboard ${isDark ? 'dark' : 'light'}`}>
-        <div className="dashboard-header">
-          <div className="header-content">
-            <h1>Facility Dashboard</h1>
-            <p>Welcome back! Here's your facility's performance overview.</p>
-          </div>
-          <div className="header-actions">
-            <select 
-              value={dateRange}
-              onChange={(e) => setDateRange(e.target.value)}
-              className="date-range-select"
-            >
-              <option value="week">Last 7 Days</option>
-              <option value="month">Last 30 Days</option>
-              <option value="year">Last 12 Months</option>
-            </select>
-          </div>
+    <div className={`facility-dashboard ${isDark ? 'dark' : 'light'}`}>
+      <div className="dashboard-header">
+        <div className="header-content">
+          <h1>Facility Dashboard</h1>
+          <p>Welcome back! Here's your facility's performance overview.</p>
         </div>
+        <div className="header-actions">
+          <select 
+            value={dateRange}
+            onChange={(e) => setDateRange(e.target.value)}
+            className="date-range-select"
+          >
+            <option value="week">Last 7 Days</option>
+            <option value="month">Last 30 Days</option>
+            <option value="year">Last 12 Months</option>
+          </select>
+        </div>
+      </div>
 
       {/* KPI Section */}
       <div className="kpi-grid">
@@ -103,17 +86,17 @@ const FacilityOwnerDashboard = () => {
       <div className="charts-grid">
         <Chart
           type="line"
-          data={chartData.dailyBookings}
+          data={mockAnalytics.dailyBookings}
           title="Booking Trends"
         />
         <Chart
           type="bar"
-          data={chartData.monthlyBookings}
+          data={mockAnalytics.monthlyBookings}
           title="Revenue Overview"
         />
         <Chart
           type="heatmap"
-          data={chartData.peakHours}
+          data={mockAnalytics.peakHours}
           title="Peak Hours"
         />
       </div>
@@ -122,7 +105,7 @@ const FacilityOwnerDashboard = () => {
       <div className="recent-activity">
         <h2>Recent Bookings</h2>
         <div className="activity-list">
-          {chartData.recentBookings.map(booking => (
+          {mockAnalytics.recentBookings.map(booking => (
             <div key={booking.id} className="activity-item">
               <div className="activity-content">
                 <div className="activity-header">
@@ -148,7 +131,7 @@ const FacilityOwnerDashboard = () => {
       <div className="maintenance-schedule">
         <h2>Upcoming Maintenance</h2>
         <div className="schedule-list">
-          {chartData.maintenanceSchedule.map(schedule => (
+          {mockAnalytics.maintenanceSchedule.map(schedule => (
             <div key={schedule.id} className="schedule-item">
               <div className="schedule-icon">🔧</div>
               <div className="schedule-content">
@@ -167,8 +150,7 @@ const FacilityOwnerDashboard = () => {
           ))}
         </div>
       </div>
-      </div>
-    </FacilityLayout>
+    </div>
   );
 };
 

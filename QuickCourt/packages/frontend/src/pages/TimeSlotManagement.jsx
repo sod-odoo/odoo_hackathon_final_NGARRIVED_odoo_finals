@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { useTheme } from '../contexts/ThemeContext';
-import FacilityLayout from '../components/facility/FacilityLayout';
 
 const TimeSlotManagement = () => {
   const { isDark } = useTheme();
@@ -90,7 +89,9 @@ const TimeSlotManagement = () => {
   };
 
   return (
-    <FacilityLayout>
+    <div className={`min-h-screen transition-colors duration-300 ${
+      isDark ? 'bg-gray-900' : 'bg-gray-50'
+    }`}>
       {/* Header */}
       <div className={`border-b transition-colors duration-300 ${
         isDark ? 'border-gray-700 bg-gray-800' : 'border-gray-200 bg-white'
@@ -412,7 +413,7 @@ const TimeSlotManagement = () => {
           </div>
         </div>
       </div>
-    </FacilityLayout>
+    </div>
   );
 };
 

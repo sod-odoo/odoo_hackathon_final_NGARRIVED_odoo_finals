@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
+import { getVenueById } from '../data/mockVenues';
 
 const Booking = () => {
   const { isDark } = useTheme();
@@ -24,27 +25,17 @@ const Booking = () => {
 
   useEffect(() => {
     if (venueId) {
-      // TODO: Replace with actual API call to fetch venue data
-      // const fetchVenue = async () => {
-      //   try {
-      //     const response = await fetch(`/api/venues/${venueId}`);
-      //     const venueData = await response.json();
-      //     setVenue(venueData);
-      //     const courtId = searchParams.get('court');
-      //     if (courtId && venueData.courts) {
-      //       const court = venueData.courts.find(c => c.id === parseInt(courtId));
-      //       if (court) setSelectedCourt(court);
-      //     } else if (venueData.courts && venueData.courts.length > 0) {
-      //       setSelectedCourt(venueData.courts[0]);
-      //     }
-      //   } catch (error) {
-      //     console.error('Failed to fetch venue:', error);
-      //   }
-      // };
-      // fetchVenue();
-      
-      // Placeholder: Set venue to null for now
-      setVenue(null);
+      const venueData = getVenueById(parseInt(venueId));
+      if (venueData) {
+        setVenue(venueData);
+        const courtId = searchParams.get('court');
+        if (courtId && venueData.courts) {
+          const court = venueData.courts.find(c => c.id === parseInt(courtId));
+          if (court) setSelectedCourt(court);
+        } else if (venueData.courts && venueData.courts.length > 0) {
+          setSelectedCourt(venueData.courts[0]);
+        }
+      }
     }
   }, [venueId, searchParams]);
 

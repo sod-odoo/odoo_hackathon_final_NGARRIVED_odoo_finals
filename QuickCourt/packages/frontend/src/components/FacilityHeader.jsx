@@ -1,42 +1,11 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import React from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
 import './FacilityHeader.css';
 
 const FacilityHeader = () => {
-  const { isDark, toggleTheme } = useTheme();
+  const { isDark } = useTheme();
   const location = useLocation();
-  const navigate = useNavigate();
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [userRole, setUserRole] = useState('');
-  const [userEmail, setUserEmail] = useState('');
-
-  // Check authentication status on component mount
-  useEffect(() => {
-    const role = localStorage.getItem('userRole');
-    const email = localStorage.getItem('userEmail');
-    
-    if (role && email) {
-      setIsLoggedIn(true);
-      setUserRole(role);
-      setUserEmail(email);
-    } else {
-      setIsLoggedIn(false);
-      setUserRole('');
-      setUserEmail('');
-    }
-  }, []);
-
-  // Handle logout
-  const handleLogout = () => {
-    localStorage.removeItem('userRole');
-    localStorage.removeItem('userEmail');
-    localStorage.removeItem('userFullName');
-    setIsLoggedIn(false);
-    setUserRole('');
-    setUserEmail('');
-    navigate('/');
-  };
 
   const isActiveLink = (path) => {
     return location.pathname === path;
@@ -82,23 +51,6 @@ const FacilityHeader = () => {
 
           {/* User Actions */}
           <div className="header-actions">
-            {/* Theme Toggle */}
-            <button 
-              onClick={toggleTheme} 
-              className="theme-toggle"
-              aria-label="Toggle theme"
-            >
-              {isDark ? (
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256">
-                  <path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.11,64.11,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32L186.34,58.34A8,8,0,0,0,192,72Zm5.66,114.34A8,8,0,0,0,192,184a8,8,0,0,0-5.66,2.34l-16,16a8,8,0,0,0,11.32,11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/>
-                </svg>
-              ) : (
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256">
-                  <path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,188.9A88,88,0,0,1,65.81,65.81a89,89,0,0,1,23.77-9.75A80.32,80.32,0,0,0,176,136,79.85,79.85,0,0,0,198.63,88.58A89,89,0,0,1,188.9,188.9Z"/>
-                </svg>
-              )}
-            </button>
-
             {/* Notifications */}
             <button className="notification-btn">
               <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" fill="currentColor" viewBox="0 0 256 256">
@@ -106,34 +58,14 @@ const FacilityHeader = () => {
               </svg>
             </button>
 
-            {/* User Menu */}
-            {isLoggedIn ? (
-              <div className="user-menu">
-                <div className="user-info">
-                  <span className="user-role">{userRole === 'facility-owner' ? 'Facility Owner' : userRole === 'admin' ? 'Admin' : 'Customer'}</span>
-                  <span className="user-email">{userEmail}</span>
-                </div>
-                <Link to="/facility/profile" className="profile-avatar">
-                  <img
-                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuA1eD3eD46ui3rILX37CuwpJGAi1A3ggp0PlTB8yf5gbY0zbdDRgPSR2MLgAYFgaHJ6xyVkEbmYD_wY0JoL3xoZgOYNUT5I7nQldDvu4C9yXv1EP2mrldK5M9KuOT0jmOejfu0A4RCO17pDt786-NuNjlj-TYruFnmPeSmK53moCKq8s4AYHYcVs5xhgKdddrx0C4yXnMCmOsV-QU-kYnGlZS_72A6U7room4NJnyZUuZBF448OgW6Xh__xGFlRsq-OIhhzgq6EkP4"
-                    alt="Profile"
-                    className="avatar-image"
-                  />
-                </Link>
-                <button onClick={handleLogout} className="logout-btn">
-                  Logout
-                </button>
-              </div>
-            ) : (
-              <div className="auth-buttons">
-                <Link to="/login" className="btn btn-secondary">
-                  Login
-                </Link>
-                <Link to="/signup" className="btn btn-primary">
-                  Sign Up
-                </Link>
-              </div>
-            )}
+            {/* Profile Avatar */}
+            <div className="profile-avatar">
+              <img
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuA1eD3eD46ui3rILX37CuwpJGAi1A3ggp0PlTB8yf5gbY0zbdDRgPSR2MLgAYFgaHJ6xyVkEbmYD_wY0JoL3xoZgOYNUT5I7nQldDvu4C9yXv1EP2mrldK5M9KuOT0jmOejfu0A4RCO17pDt786-NuNjlj-TYruFnmPeSmK53moCKq8s4AYHYcVs5xhgKdddrx0C4yXnMCmOsV-QU-kYnGlZS_72A6U7room4NJnyZUuZBF448OgW6Xh__xGFlRsq-OIhhzgq6EkP4"
+                alt="Profile"
+                className="avatar-image"
+              />
+            </div>
           </div>
         </div>
       </div>

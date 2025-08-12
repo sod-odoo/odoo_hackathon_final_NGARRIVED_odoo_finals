@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
+import { getVenueById } from '../data/mockVenues';
 
 const VenueDetails = () => {
   const { isDark } = useTheme();
@@ -14,23 +15,13 @@ const VenueDetails = () => {
   const [activeTab, setActiveTab] = useState('overview');
 
   useEffect(() => {
-    // TODO: Replace with actual API call to fetch venue data
-    // const fetchVenue = async () => {
-    //   try {
-    //     const response = await fetch(`/api/venues/${id}`);
-    //     const venueData = await response.json();
-    //     setVenue(venueData);
-    //     if (venueData.courts && venueData.courts.length > 0) {
-    //       setSelectedCourt(venueData.courts[0]);
-    //     }
-    //   } catch (error) {
-    //     console.error('Failed to fetch venue:', error);
-    //   }
-    // };
-    // fetchVenue();
-    
-    // Placeholder: Set venue to null for now
-    setVenue(null);
+    const venueData = getVenueById(parseInt(id));
+    if (venueData) {
+      setVenue(venueData);
+      if (venueData.courts && venueData.courts.length > 0) {
+        setSelectedCourt(venueData.courts[0]);
+      }
+    }
   }, [id]);
 
   if (!venue) {
@@ -167,14 +158,10 @@ const VenueDetails = () => {
   const OverviewTab = () => (
     <div className="space-y-6">
       <div>
-        <h3 className={`text-xl font-bold mb-3 transition-colors duration-200 ${
-          isDark ? 'text-white' : 'text-gray-900'
-        }`}>
+        <h3 className={`text-xl font-bold mb-3 ${isDark ? 'text-white' : 'text-gray-900'}`}>
           About this venue
         </h3>
-        <p className={`leading-relaxed transition-colors duration-200 ${
-          isDark ? 'text-gray-300' : 'text-gray-600'
-        }`}>
+        <p className={`leading-relaxed ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
           {venue.name} is a premier sports facility offering top-notch courts and amenities. 
           We provide a professional environment for both casual players and serious athletes. 
           Our facility features modern equipment, clean facilities, and excellent customer service.
@@ -182,22 +169,18 @@ const VenueDetails = () => {
       </div>
 
       <div>
-        <h3 className={`text-xl font-bold mb-3 transition-colors duration-200 ${
-          isDark ? 'text-white' : 'text-gray-900'
-        }`}>
+        <h3 className={`text-xl font-bold mb-3 ${isDark ? 'text-white' : 'text-gray-900'}`}>
           Amenities
         </h3>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
           {venue.amenities?.map((amenity, index) => (
-            <div key={index} className={`flex items-center space-x-2 p-3 rounded-lg transition-colors duration-200 ${
-              isDark ? 'bg-[#1f2e2c]' : 'bg-[#eaf1f0]'
+            <div key={index} className={`flex items-center space-x-2 p-3 rounded-lg ${
+              isDark ? 'bg-gray-800' : 'bg-gray-100'
             }`}>
-              <svg className="w-5 h-5 text-[#67ccbd]" fill="currentColor" viewBox="0 0 20 20">
+              <svg className="w-5 h-5 text-primary" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
               </svg>
-              <span className={`text-sm transition-colors duration-200 ${
-                isDark ? 'text-[#9dbeb9]' : 'text-[#5c8a83]'
-              }`}>
+              <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
                 {amenity}
               </span>
             </div>
@@ -205,15 +188,13 @@ const VenueDetails = () => {
             'Air Conditioning', 'Parking', 'Changing Rooms', 'Equipment Rental',
             'Refreshments', 'WiFi', 'Professional Lighting', 'Sound System'
           ].map((amenity, index) => (
-            <div key={index} className={`flex items-center space-x-2 p-3 rounded-lg transition-colors duration-200 ${
-              isDark ? 'bg-[#1f2e2c]' : 'bg-[#eaf1f0]'
+            <div key={index} className={`flex items-center space-x-2 p-3 rounded-lg ${
+              isDark ? 'bg-gray-800' : 'bg-gray-100'
             }`}>
-              <svg className="w-5 h-5 text-[#67ccbd]" fill="currentColor" viewBox="0 0 20 20">
+              <svg className="w-5 h-5 text-primary" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
               </svg>
-              <span className={`text-sm transition-colors duration-200 ${
-                isDark ? 'text-[#9dbeb9]' : 'text-[#5c8a83]'
-              }`}>
+              <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
                 {amenity}
               </span>
             </div>
@@ -222,18 +203,16 @@ const VenueDetails = () => {
       </div>
 
       <div>
-        <h3 className={`text-xl font-bold mb-3 transition-colors duration-200 ${
-          isDark ? 'text-white' : 'text-gray-900'
-        }`}>
+        <h3 className={`text-xl font-bold mb-3 ${isDark ? 'text-white' : 'text-gray-900'}`}>
           Sports Available
         </h3>
         <div className="flex flex-wrap gap-2">
           {venue.sports?.map((sport, index) => (
-            <span key={index} className="bg-[#67ccbd] text-white px-3 py-1 rounded-full text-sm">
+            <span key={index} className="bg-primary text-white px-3 py-1 rounded-full text-sm">
               {sport}
             </span>
           )) || venue.sport && (
-            <span className="bg-[#67ccbd] text-white px-3 py-1 rounded-full text-sm">
+            <span className="bg-primary text-white px-3 py-1 rounded-full text-sm">
               {venue.sport}
             </span>
           )}
@@ -245,16 +224,12 @@ const VenueDetails = () => {
   const ReviewsTab = () => (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h3 className={`text-xl font-bold transition-colors duration-200 ${
-          isDark ? 'text-white' : 'text-gray-900'
-        }`}>
+        <h3 className={`text-xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
           Reviews ({reviews.length})
         </h3>
         <div className="flex items-center space-x-2">
           <div className="flex">{renderStars(venue.rating || 4.5)}</div>
-          <span className={`font-medium transition-colors duration-200 ${
-            isDark ? 'text-white' : 'text-gray-900'
-          }`}>
+          <span className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
             {venue.rating || 4.5}
           </span>
         </div>
@@ -262,8 +237,8 @@ const VenueDetails = () => {
 
       <div className="space-y-4">
         {reviews.map((review) => (
-          <div key={review.id} className={`p-4 rounded-lg border transition-colors duration-200 ${
-            isDark ? 'bg-[#1f2e2c] border-[#3d5c57]' : 'bg-white border-[#d4e2e0]'
+          <div key={review.id} className={`p-4 rounded-lg border ${
+            isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
           }`}>
             <div className="flex items-start space-x-3">
               <img
@@ -273,23 +248,15 @@ const VenueDetails = () => {
               />
               <div className="flex-1">
                 <div className="flex items-center justify-between mb-2">
-                  <h4 className={`font-medium transition-colors duration-200 ${
-                    isDark ? 'text-white' : 'text-gray-900'
-                  }`}>
+                  <h4 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
                     {review.user}
                   </h4>
-                  <span className={`text-sm transition-colors duration-200 ${
-                    isDark ? 'text-gray-400' : 'text-gray-500'
-                  }`}>
+                  <span className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
                     {new Date(review.date).toLocaleDateString()}
                   </span>
                 </div>
-                <div className="flex items-center mb-2">
-                  {renderStars(review.rating)}
-                </div>
-                <p className={`text-sm transition-colors duration-200 ${
-                  isDark ? 'text-gray-300' : 'text-gray-600'
-                }`}>
+                <div className="flex mb-2">{renderStars(review.rating)}</div>
+                <p className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
                   {review.comment}
                 </p>
               </div>
@@ -298,11 +265,7 @@ const VenueDetails = () => {
         ))}
       </div>
 
-      <button className={`w-full py-3 px-4 rounded-lg border font-medium transition-colors duration-200 ${
-        isDark 
-          ? 'bg-[#1f2e2c] border-[#3d5c57] text-white hover:bg-[#2b403d]' 
-          : 'bg-[#eaf1f0] border-[#d4e2e0] text-[#101817] hover:bg-[#d4e2e0]'
-      }`}>
+      <button className="btn btn-secondary w-full">
         View All Reviews
       </button>
     </div>
@@ -311,9 +274,7 @@ const VenueDetails = () => {
   const BookingTab = () => (
     <div className="space-y-6">
       <div>
-        <h3 className={`text-xl font-bold mb-4 transition-colors duration-200 ${
-          isDark ? 'text-white' : 'text-gray-900'
-        }`}>
+        <h3 className={`text-xl font-bold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>
           Select Date
         </h3>
         <input
@@ -321,19 +282,17 @@ const VenueDetails = () => {
           value={selectedDate}
           onChange={(e) => setSelectedDate(e.target.value)}
           min={new Date().toISOString().split('T')[0]}
-          className={`w-full p-3 rounded-lg border transition-colors duration-200 ${
+          className={`w-full p-3 rounded-lg border ${
             isDark 
-              ? 'bg-[#1f2e2c] border-[#3d5c57] text-white' 
-              : 'bg-white border-[#d4e2e0] text-[#101817]'
-          } focus:ring-2 focus:ring-[#67ccbd] focus:border-transparent`}
+              ? 'bg-gray-800 border-gray-700 text-white' 
+              : 'bg-white border-gray-300 text-gray-900'
+          } focus:ring-2 focus:ring-primary focus:border-transparent`}
         />
       </div>
 
       {venue.courts && (
         <div>
-          <h3 className={`text-xl font-bold mb-4 transition-colors duration-200 ${
-            isDark ? 'text-white' : 'text-gray-900'
-          }`}>
+          <h3 className={`text-xl font-bold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>
             Select Court
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -343,20 +302,16 @@ const VenueDetails = () => {
                 onClick={() => setSelectedCourt(court)}
                 className={`p-4 rounded-lg border-2 text-left transition-all ${
                   selectedCourt?.id === court.id
-                    ? 'border-[#67ccbd] bg-[#67ccbd]/10'
+                    ? 'border-primary bg-primary/10'
                     : isDark
-                      ? 'border-[#3d5c57] bg-[#1f2e2c] hover:border-[#4b7570]'
-                      : 'border-[#d4e2e0] bg-white hover:border-[#9dbeb9]'
+                      ? 'border-gray-700 bg-gray-800 hover:border-gray-600'
+                      : 'border-gray-200 bg-white hover:border-gray-300'
                 }`}
               >
-                <h4 className={`font-medium transition-colors duration-200 ${
-                  isDark ? 'text-white' : 'text-[#101817]'
-                }`}>
+                <h4 className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
                   {court.name}
                 </h4>
-                <p className={`text-sm transition-colors duration-200 ${
-                  isDark ? 'text-[#9dbeb9]' : 'text-[#5c8a83]'
-                }`}>
+                <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
                   ₹{court.price}/hour • {court.sport}
                 </p>
               </button>
@@ -366,9 +321,7 @@ const VenueDetails = () => {
       )}
 
       <div>
-        <h3 className={`text-xl font-bold mb-4 transition-colors duration-200 ${
-          isDark ? 'text-white' : 'text-gray-900'
-        }`}>
+        <h3 className={`text-xl font-bold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>
           Available Time Slots
         </h3>
         <div className="grid grid-cols-3 md:grid-cols-4 gap-2">
@@ -381,12 +334,12 @@ const VenueDetails = () => {
                 disabled={!isAvailable}
                 className={`p-3 rounded-lg text-sm font-medium transition-all ${
                   selectedTimeSlot === slot
-                    ? 'bg-[#67ccbd] text-white'
+                    ? 'bg-primary text-white'
                     : isAvailable
                       ? isDark
-                        ? 'bg-[#1f2e2c] text-[#9dbeb9] hover:bg-[#2b403d]'
-                        : 'bg-[#eaf1f0] text-[#5c8a83] hover:bg-[#d4e2e0]'
-                      : 'bg-[#d4e2e0] text-[#9dbeb9] cursor-not-allowed'
+                        ? 'bg-gray-800 text-gray-300 hover:bg-gray-700'
+                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                      : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                 }`}
               >
                 {slot}
@@ -397,21 +350,17 @@ const VenueDetails = () => {
       </div>
 
       {selectedCourt && selectedTimeSlot && (
-        <div className={`p-4 rounded-lg border transition-colors duration-200 ${
-          isDark ? 'bg-[#1f2e2c] border-[#3d5c57]' : 'bg-[#eaf1f0] border-[#d4e2e0]'
+        <div className={`p-4 rounded-lg border ${
+          isDark ? 'bg-gray-800 border-gray-700' : 'bg-gray-50 border-gray-200'
         }`}>
-          <h4 className={`font-medium mb-2 transition-colors duration-200 ${
-            isDark ? 'text-white' : 'text-[#101817]'
-          }`}>
+          <h4 className={`font-medium mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>
             Booking Summary
           </h4>
-          <div className={`space-y-1 text-sm transition-colors duration-200 ${
-            isDark ? 'text-[#9dbeb9]' : 'text-[#5c8a83]'
-          }`}>
+          <div className={`space-y-1 text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
             <p>Court: {selectedCourt.name}</p>
             <p>Date: {new Date(selectedDate).toLocaleDateString()}</p>
             <p>Time: {selectedTimeSlot}</p>
-            <p className="font-medium text-lg text-[#67ccbd]">
+            <p className="font-medium text-lg text-primary">
               Total: ₹{selectedCourt.price}
             </p>
           </div>
@@ -421,20 +370,14 @@ const VenueDetails = () => {
   );
 
   return (
-    <div className={`min-h-screen transition-colors duration-200 ${
-      isDark ? 'bg-[#141f1d]' : 'bg-[#f9fbfb]'
-    } py-8`}>
+    <div className={`min-h-screen ${isDark ? 'bg-gray-900' : 'bg-gray-50'} py-8`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
         <div className="mb-6">
           <nav className="flex space-x-2 text-sm">
-            <Link to="/venues" className="text-[#67ccbd] hover:underline">Venues</Link>
-            <span className={`transition-colors duration-200 ${
-              isDark ? 'text-[#9dbeb9]' : 'text-[#5c8a83]'
-            }`}>/</span>
-            <span className={`transition-colors duration-200 ${
-              isDark ? 'text-white' : 'text-[#101817]'
-            }`}>{venue.name}</span>
+            <Link to="/venues" className="text-primary hover:underline">Venues</Link>
+            <span className={isDark ? 'text-gray-400' : 'text-gray-500'}>/</span>
+            <span className={isDark ? 'text-gray-300' : 'text-gray-700'}>{venue.name}</span>
           </nav>
         </div>
 
@@ -448,41 +391,31 @@ const VenueDetails = () => {
             <div>
               <div className="flex items-start justify-between mb-4">
                 <div>
-                  <h1 className={`text-3xl font-bold mb-2 transition-colors duration-200 ${
-                    isDark ? 'text-white' : 'text-[#101817]'
-                  }`}>
+                  <h1 className={`text-3xl font-bold mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>
                     {venue.name}
                   </h1>
                   <div className="flex items-center space-x-4 mb-3">
                     <div className="flex items-center space-x-1">
-                      <svg className={`w-5 h-5 transition-colors duration-200 ${
-                        isDark ? 'text-[#9dbeb9]' : 'text-[#5c8a83]'
-                      }`} fill="currentColor" viewBox="0 0 20 20">
+                      <svg className="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
                       </svg>
-                      <span className={`text-sm transition-colors duration-200 ${
-                        isDark ? 'text-[#9dbeb9]' : 'text-[#5c8a83]'
-                      }`}>
+                      <span className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
                         {venue.location}
                       </span>
                     </div>
                     <div className="flex items-center space-x-1">
                       {renderStars(venue.rating || 4.5)}
-                      <span className={`text-sm transition-colors duration-200 ${
-                        isDark ? 'text-[#9dbeb9]' : 'text-[#5c8a83]'
-                      }`}>
+                      <span className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
                         ({venue.reviews || '127'} reviews)
                       </span>
                     </div>
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-2xl font-bold text-[#67ccbd]">
+                  <div className="text-2xl font-bold text-primary">
                     ₹{venue.price || venue.courts?.[0]?.price || '300'}
                   </div>
-                  <div className={`text-sm transition-colors duration-200 ${
-                    isDark ? 'text-[#9dbeb9]' : 'text-[#5c8a83]'
-                  }`}>
+                  <div className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
                     per hour
                   </div>
                 </div>
@@ -490,9 +423,7 @@ const VenueDetails = () => {
             </div>
 
             {/* Tab Navigation */}
-            <div className={`border-b transition-colors duration-200 ${
-              isDark ? 'border-[#3d5c57]' : 'border-[#d4e2e0]'
-            }`}>
+            <div className="border-b border-gray-200 dark:border-gray-700">
               <nav className="flex space-x-8">
                 {[
                   { id: 'overview', label: 'Overview' },
@@ -502,11 +433,11 @@ const VenueDetails = () => {
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`py-3 px-1 border-b-2 font-medium text-sm transition-colors duration-200 ${
+                    className={`py-3 px-1 border-b-2 font-medium text-sm ${
                       activeTab === tab.id
-                        ? 'border-[#67ccbd] text-[#67ccbd]'
-                        : 'border-transparent hover:border-[#9dbeb9]'
-                    } ${isDark ? 'text-[#9dbeb9] hover:text-white' : 'text-[#5c8a83] hover:text-[#101817]'}`}
+                        ? 'border-primary text-primary'
+                        : 'border-transparent hover:border-gray-300'
+                    } ${isDark ? 'text-gray-300 hover:text-white' : 'text-gray-500 hover:text-gray-700'}`}
                   >
                     {tab.label}
                   </button>
@@ -524,20 +455,16 @@ const VenueDetails = () => {
 
           {/* Right Column - Booking Widget */}
           <div className="lg:col-span-1">
-            <div className={`sticky top-8 p-6 rounded-xl border shadow-lg transition-colors duration-200 ${
-              isDark ? 'bg-[#1f2e2c] border-[#3d5c57]' : 'bg-white border-[#d4e2e0]'
+            <div className={`sticky top-8 p-6 rounded-xl border shadow-lg ${
+              isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
             }`}>
-              <h3 className={`text-lg font-bold mb-4 transition-colors duration-200 ${
-                isDark ? 'text-white' : 'text-[#101817]'
-              }`}>
+              <h3 className={`text-lg font-bold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>
                 Quick Booking
               </h3>
               
               <div className="space-y-4">
                 <div>
-                  <label className={`block text-sm font-medium mb-2 transition-colors duration-200 ${
-                    isDark ? 'text-[#9dbeb9]' : 'text-[#5c8a83]'
-                  }`}>
+                  <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
                     Select Date
                   </label>
                   <input
@@ -545,32 +472,26 @@ const VenueDetails = () => {
                     value={selectedDate}
                     onChange={(e) => setSelectedDate(e.target.value)}
                     min={new Date().toISOString().split('T')[0]}
-                    className={`w-full p-3 rounded-lg border transition-colors duration-200 ${
+                    className={`w-full p-3 rounded-lg border ${
                       isDark 
-                        ? 'bg-[#1f2e2c] border-[#3d5c57] text-white' 
-                        : 'bg-white border-[#d4e2e0] text-[#101817]'
-                    } focus:ring-2 focus:ring-[#67ccbd] focus:border-transparent`}
+                        ? 'bg-gray-700 border-gray-600 text-white' 
+                        : 'bg-white border-gray-300 text-gray-900'
+                    } focus:ring-2 focus:ring-primary focus:border-transparent`}
                   />
                 </div>
 
                 {venue.courts && selectedCourt && (
                   <div>
-                    <label className={`block text-sm font-medium mb-2 transition-colors duration-200 ${
-                      isDark ? 'text-[#9dbeb9]' : 'text-[#5c8a83]'
-                    }`}>
+                    <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
                       Selected Court
                     </label>
-                    <div className={`p-3 rounded-lg border transition-colors duration-200 ${
-                      isDark ? 'bg-[#1f2e2c] border-[#3d5c57]' : 'bg-[#eaf1f0] border-[#d4e2e0]'
+                    <div className={`p-3 rounded-lg border ${
+                      isDark ? 'bg-gray-700 border-gray-600' : 'bg-gray-50 border-gray-200'
                     }`}>
-                      <div className={`font-medium transition-colors duration-200 ${
-                        isDark ? 'text-white' : 'text-[#101817]'
-                      }`}>
+                      <div className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
                         {selectedCourt.name}
                       </div>
-                      <div className={`text-sm transition-colors duration-200 ${
-                        isDark ? 'text-[#9dbeb9]' : 'text-[#5c8a83]'
-                      }`}>
+                      <div className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
                         ₹{selectedCourt.price}/hour
                       </div>
                     </div>
@@ -579,17 +500,13 @@ const VenueDetails = () => {
 
                 {selectedTimeSlot && (
                   <div>
-                    <label className={`block text-sm font-medium mb-2 transition-colors duration-200 ${
-                      isDark ? 'text-[#9dbeb9]' : 'text-[#5c8a83]'
-                    }`}>
+                    <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
                       Selected Time
                     </label>
-                    <div className={`p-3 rounded-lg border transition-colors duration-200 ${
-                      isDark ? 'bg-[#1f2e2c] border-[#3d5c57]' : 'bg-[#eaf1f0] border-[#d4e2e0]'
+                    <div className={`p-3 rounded-lg border ${
+                      isDark ? 'bg-gray-700 border-gray-600' : 'bg-gray-50 border-gray-200'
                     }`}>
-                      <div className={`font-medium transition-colors duration-200 ${
-                        isDark ? 'text-white' : 'text-[#101817]'
-                      }`}>
+                      <div className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
                         {selectedTimeSlot}
                       </div>
                     </div>
@@ -601,25 +518,19 @@ const VenueDetails = () => {
                   disabled={!selectedCourt || !selectedTimeSlot}
                   className={`w-full py-3 px-4 rounded-lg font-medium transition-all ${
                     selectedCourt && selectedTimeSlot
-                      ? 'bg-[#67ccbd] text-white hover:bg-[#5bb3a4]'
-                      : 'bg-[#d4e2e0] text-[#9dbeb9] cursor-not-allowed'
+                      ? 'bg-primary text-white hover:bg-primary/90'
+                      : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                   }`}
                 >
                   {selectedCourt && selectedTimeSlot ? 'Book Now' : 'Select Court & Time'}
                 </button>
 
-                <div className={`pt-4 border-t transition-colors duration-200 ${
-                  isDark ? 'border-[#3d5c57]' : 'border-[#d4e2e0]'
-                }`}>
+                <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
                   <div className="flex items-center justify-between text-sm">
-                    <span className={`transition-colors duration-200 ${
-                      isDark ? 'text-[#9dbeb9]' : 'text-[#5c8a83]'
-                    }`}>
+                    <span className={isDark ? 'text-gray-400' : 'text-gray-600'}>
                       Total
                     </span>
-                    <span className={`font-bold text-lg transition-colors duration-200 ${
-                      isDark ? 'text-white' : 'text-[#101817]'
-                    }`}>
+                    <span className={`font-bold text-lg ${isDark ? 'text-white' : 'text-gray-900'}`}>
                       ₹{selectedCourt?.price || venue.price || '300'}
                     </span>
                   </div>
@@ -628,43 +539,35 @@ const VenueDetails = () => {
             </div>
 
             {/* Contact Info */}
-            <div className={`mt-6 p-6 rounded-xl border transition-colors duration-200 ${
-              isDark ? 'bg-[#1f2e2c] border-[#3d5c57]' : 'bg-white border-[#d4e2e0]'
+            <div className={`mt-6 p-6 rounded-xl border ${
+              isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
             }`}>
-              <h3 className={`text-lg font-bold mb-4 transition-colors duration-200 ${
-                isDark ? 'text-white' : 'text-[#101817]'
-              }`}>
+              <h3 className={`text-lg font-bold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>
                 Contact Information
               </h3>
               <div className="space-y-3">
                 <div className="flex items-center space-x-2">
-                  <svg className="w-5 h-5 text-[#67ccbd]" fill="currentColor" viewBox="0 0 20 20">
+                  <svg className="w-5 h-5 text-primary" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
                   </svg>
-                  <span className={`text-sm transition-colors duration-200 ${
-                    isDark ? 'text-[#9dbeb9]' : 'text-[#5c8a83]'
-                  }`}>
+                  <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
                     +91 98765 43210
                   </span>
                 </div>
                 <div className="flex items-center space-x-2">
-                  <svg className="w-5 h-5 text-[#67ccbd]" fill="currentColor" viewBox="0 0 20 20">
+                  <svg className="w-5 h-5 text-primary" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
                     <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
                   </svg>
-                  <span className={`text-sm transition-colors duration-200 ${
-                    isDark ? 'text-[#9dbeb9]' : 'text-[#5c8a83]'
-                  }`}>
+                  <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
                     info@{venue.name.toLowerCase().replace(/\s+/g, '')}.com
                   </span>
                 </div>
                 <div className="flex items-start space-x-2">
-                  <svg className="w-5 h-5 text-[#67ccbd] mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                  <svg className="w-5 h-5 text-primary mt-0.5" fill="currentColor" viewBox="0 0 20 20">
                     <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
                   </svg>
-                  <span className={`text-sm transition-colors duration-200 ${
-                    isDark ? 'text-[#9dbeb9]' : 'text-[#5c8a83]'
-                  }`}>
+                  <span className={`text-sm ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
                     {venue.location}
                   </span>
                 </div>

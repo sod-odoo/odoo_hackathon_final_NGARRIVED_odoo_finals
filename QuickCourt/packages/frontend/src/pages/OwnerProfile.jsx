@@ -1,149 +1,237 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
+import './OwnerProfile.css';
 
 const OwnerProfile = () => {
-  const navigate = useNavigate();
   const { isDark } = useTheme();
-
-  // Mock user data - replace with actual user data from your auth context
-  const user = {
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [profileData, setProfileData] = useState({
     name: 'Sophia Carter',
-    contact: 'Owner',
-    avatar: 'https://example.com/avatar.jpg',
-    joinedYear: 2021,
-    about: 'Sophia Carter is the owner of QuickCourt, a platform for booking sports facilities. She is passionate about sports and making it easier for people to find and book courts.',
     email: 'sophia.carter@email.com',
     phone: '(555) 123-4567',
-    location: 'San Francisco, CA'
-  };
+    address: 'San Francisco, CA',
+    picture: 'https://lh3.googleusercontent.com/aida-public/AB6AXuA1eD3eD46ui3rILX37CuwpJGAi1A3ggp0PlTB8yf5gbY0zbdDRgPSR2MLgAYFgaHJ6xyVkEbmYD_wY0JoL3xoZgOYNUT5I7nQldDvu4C9yXv1EP2mrldK5M9KuOT0jmOejfu0A4RCO17pDt786-NuNjlj-TYruFnmPeSmK53moCKq8s4AYHYcVs5xhgKdddrx0C4yXnMCmOsV-QU-kYnGlZS_72A6U7room4NJnyZUuZBF448OgW6Xh__xGFlRsq-OIhhzgq6EkP4',
+    role: 'Owner',
+    joinedYear: '2021',
+    about: 'Sophia Carter is the owner of QuickCourt, a platform for booking sports facilities. She is passionate about sports and making it easier for people to find and book courts.'
+  });
+
+  const [editForm, setEditForm] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    address: '',
+    picture: ''
+  });
 
   const handleEditProfile = () => {
-    navigate('/edit-profile');
+    setEditForm({
+      name: profileData.name,
+      email: profileData.email,
+      phone: profileData.phone,
+      address: profileData.address,
+      picture: profileData.picture
+    });
+    setShowEditModal(true);
   };
 
-  const handlePasswordChange = () => {
-    navigate('/change-password');
+  const handleSaveProfile = (e) => {
+    e.preventDefault();
+    setProfileData(prev => ({
+      ...prev,
+      ...editForm
+    }));
+    setShowEditModal(false);
+  };
+
+  const handleInputChange = (field, value) => {
+    setEditForm(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
+  const settingsItems = [
+    {
+      id: 'password',
+      title: 'Change Password',
+      icon: (
+        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+          <path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z" />
+        </svg>
+      )
+    },
+    {
+      id: 'notifications',
+      title: 'Notifications',
+      icon: (
+        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+          <path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z" />
+        </svg>
+      )
+    },
+    {
+      id: 'payment',
+      title: 'Payment Methods',
+      icon: (
+        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+          <path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z" />
+        </svg>
+      )
+    },
+    {
+      id: 'logout',
+      title: 'Logout',
+      icon: (
+        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor" viewBox="0 0 256 256">
+          <path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z" />
+        </svg>
+      )
+    }
+  ];
+
+  const handleSettingClick = (settingId) => {
+    switch (settingId) {
+      case 'notifications':
+        alert('Notification settings will be displayed here');
+        break;
+      case 'privacy':
+        alert('Privacy settings will be displayed here');
+        break;
+      case 'security':
+        alert('Security settings will be displayed here');
+        break;
+      case 'billing':
+        alert('Billing information will be displayed here');
+        break;
+      default:
+        alert('Setting functionality will be implemented here');
+    }
   };
 
   return (
-    <div className={`min-h-screen transition-colors duration-200 ${
-      isDark ? 'bg-[#0f1a19] text-white' : 'bg-white text-[#101817]'
-    }`}>
-      <div className="max-w-4xl mx-auto px-6 py-8">
-        {/* Header Section */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h1 className={`text-3xl font-bold leading-tight tracking-[-0.015em] transition-colors duration-200 ${
-                isDark ? 'text-white' : 'text-[#101817]'
-              }`}>
-                {user.name}
-              </h1>
-              <p className={`text-lg transition-colors duration-200 ${
-                isDark ? 'text-[#9dbeb9]' : 'text-[#5c8a83]'
-              }`}>
-                {user.contact}
-              </p>
-            </div>
-            <button
-              onClick={handleEditProfile}
-              className={`px-6 py-3 rounded-lg text-sm font-medium transition-colors duration-200 ${
-                isDark 
-                  ? 'bg-[#67ccbd] text-white hover:bg-[#5c8a83]' 
-                  : 'bg-[#67ccbd] text-white hover:bg-[#5c8a83]'
-              }`}
-            >
-              Edit Profile
-            </button>
+    <div className={`owner-profile ${isDark ? 'dark' : 'light'}`}>
+      {/* Edit Profile Modal */}
+      {showEditModal && (
+        <div className="edit-modal">
+          <div className="modal-overlay" onClick={() => setShowEditModal(false)}></div>
+          <div className="modal-content">
+            <h2>Edit Profile</h2>
+            <form onSubmit={handleSaveProfile} className="edit-form">
+              <div className="form-group">
+                <input
+                  type="text"
+                  placeholder="Name"
+                  value={editForm.name}
+                  onChange={(e) => handleInputChange('name', e.target.value)}
+                  required
+                />
+              </div>
+              <div className="form-group">
+                <input
+                  type="email"
+                  placeholder="Email"
+                  value={editForm.email}
+                  onChange={(e) => handleInputChange('email', e.target.value)}
+                  required
+                />
+              </div>
+              <div className="form-group">
+                <input
+                  type="text"
+                  placeholder="Phone"
+                  value={editForm.phone}
+                  onChange={(e) => handleInputChange('phone', e.target.value)}
+                  required
+                />
+              </div>
+              <div className="form-group">
+                <input
+                  type="text"
+                  placeholder="Address"
+                  value={editForm.address}
+                  onChange={(e) => handleInputChange('address', e.target.value)}
+                  required
+                />
+              </div>
+              <div className="form-group">
+                <input
+                  type="url"
+                  placeholder="Profile Picture URL"
+                  value={editForm.picture}
+                  onChange={(e) => handleInputChange('picture', e.target.value)}
+                />
+              </div>
+              <div className="form-actions">
+                <button type="submit" className="save-btn">Save</button>
+                <button type="button" className="cancel-btn" onClick={() => setShowEditModal(false)}>
+                  Cancel
+                </button>
+              </div>
+            </form>
           </div>
+        </div>
+      )}
+
+      <div className="profile-container">
+        {/* Profile Header */}
+        <div className="profile-header">
+          <div className="profile-content">
+            <div className="profile-avatar">
+              <img src={profileData.picture} alt="Profile" className="avatar-image" />
+            </div>
+            <div className="profile-info">
+              <h1 className="profile-name">{profileData.name}</h1>
+              <p className="profile-role">{profileData.role}</p>
+              <p className="profile-joined">Joined in {profileData.joinedYear}</p>
+            </div>
+          </div>
+          <button className="edit-profile-btn" onClick={handleEditProfile}>
+            Edit Profile
+          </button>
         </div>
 
         {/* About Section */}
-        <div className="mb-8">
-          <h2 className={`text-2xl font-bold leading-tight tracking-[-0.015em] mb-4 transition-colors duration-200 ${
-            isDark ? 'text-white' : 'text-[#101817]'
-          }`}>
-            About
-          </h2>
-          <p className={`text-base font-normal leading-normal transition-colors duration-200 ${
-            isDark ? 'text-white' : 'text-[#101817]'
-          }`}>
-            {user.about}
-          </p>
+        <div className="profile-section">
+          <h2 className="section-title">About</h2>
+          <p className="about-text">{profileData.about}</p>
         </div>
 
-        {/* Contact Information Section */}
-        <div className="mb-8">
-          <h2 className={`text-2xl font-bold leading-tight tracking-[-0.015em] mb-4 transition-colors duration-200 ${
-            isDark ? 'text-white' : 'text-[#101817]'
-          }`}>
-            Contact Information
-          </h2>
-          <div className="space-y-4">
-            <div className={`flex items-center py-3 border-b transition-colors duration-200 ${
-              isDark ? 'border-[#3d5c57]' : 'border-[#d4e2e0]'
-            }`}>
-              <span className={`w-24 text-sm font-medium transition-colors duration-200 ${
-                isDark ? 'text-[#9dbeb9]' : 'text-[#5c8a83]'
-              }`}>Email</span>
-              <span className={`text-sm transition-colors duration-200 ${
-                isDark ? 'text-white' : 'text-[#101817]'
-              }`}>{user.email}</span>
+        {/* Contact Information */}
+        <div className="profile-section">
+          <h2 className="section-title">Contact Information</h2>
+          <div className="contact-grid">
+            <div className="contact-item">
+              <span className="contact-label">Email</span>
+              <span className="contact-value">{profileData.email}</span>
             </div>
-            <div className={`flex items-center py-3 border-b transition-colors duration-200 ${
-              isDark ? 'border-[#3d5c57]' : 'border-[#d4e2e0]'
-            }`}>
-              <span className={`w-24 text-sm font-medium transition-colors duration-200 ${
-                isDark ? 'text-[#9dbeb9]' : 'text-[#5c8a83]'
-              }`}>Phone</span>
-              <span className={`text-sm transition-colors duration-200 ${
-                isDark ? 'text-white' : 'text-[#101817]'
-              }`}>{user.phone}</span>
+            <div className="contact-item">
+              <span className="contact-label">Phone</span>
+              <span className="contact-value">{profileData.phone}</span>
             </div>
-            <div className={`flex items-center py-3 border-b transition-colors duration-200 ${
-              isDark ? 'border-[#3d5c57]' : 'border-[#d4e2e0]'
-            }`}>
-              <span className={`w-24 text-sm font-medium transition-colors duration-200 ${
-                isDark ? 'text-[#9dbeb9]' : 'text-[#5c8a83]'
-              }`}>Location</span>
-              <span className={`text-sm transition-colors duration-200 ${
-                isDark ? 'text-white' : 'text-[#101817]'
-              }`}>{user.location}</span>
+            <div className="contact-item">
+              <span className="contact-label">Location</span>
+              <span className="contact-value">{profileData.address}</span>
             </div>
           </div>
         </div>
 
-        {/* Password Change Section */}
-        <div className="mb-8">
-          <h2 className={`text-2xl font-bold leading-tight tracking-[-0.015em] mb-4 transition-colors duration-200 ${
-            isDark ? 'text-white' : 'text-[#101817]'
-          }`}>
-            Security
-          </h2>
-          <div className={`p-4 rounded-lg transition-colors duration-200 ${
-            isDark ? 'bg-[#1f2e2c]' : 'bg-[#f9fbfb]'
-          }`}>
-            <div className="flex items-center justify-between">
-              <div>
-                <p className={`text-base font-medium leading-normal transition-colors duration-200 ${
-                  isDark ? 'text-white' : 'text-[#101817]'
-                }`}>Password</p>
-                <p className={`text-sm transition-colors duration-200 ${
-                  isDark ? 'text-[#9dbeb9]' : 'text-[#5c8a83]'
-                }`}>Last changed 30 days ago</p>
-              </div>
-              <button
-                onClick={handlePasswordChange}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 ${
-                  isDark 
-                    ? 'bg-[#67ccbd] text-white hover:bg-[#5c8a83]' 
-                    : 'bg-[#67ccbd] text-white hover:bg-[#5c8a83]'
-                }`}
+        {/* Account Settings */}
+        <div className="profile-section">
+          <h2 className="section-title">Account Settings</h2>
+          <div className="settings-list">
+            {settingsItems.map(item => (
+              <div 
+                key={item.id}
+                className="setting-item"
+                onClick={() => handleSettingClick(item.id)}
               >
-                Change Password
-              </button>
-            </div>
+                <span className="setting-title">{item.title}</span>
+                <div className="setting-icon">
+                  {item.icon}
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </div>
