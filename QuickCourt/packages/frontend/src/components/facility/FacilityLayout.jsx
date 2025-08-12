@@ -1,45 +1,24 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useAuth } from '../../contexts/AuthContext';
 
 const FacilityLayout = ({ children }) => {
   const { isDark, toggleTheme } = useTheme();
+  const { isLoggedIn, userRole, userEmail, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [userRole, setUserRole] = useState('');
-  const [userEmail, setUserEmail] = useState('');
-
-  // Check authentication status on component mount
-  useEffect(() => {
-    const role = localStorage.getItem('userRole');
-    const email = localStorage.getItem('userEmail');
-    
-    if (role && email) {
-      setIsLoggedIn(true);
-      setUserRole(role);
-      setUserEmail(email);
-    } else {
-      setIsLoggedIn(false);
-      setUserRole('');
-      setUserEmail('');
-    }
-  }, []);
 
   // Handle logout
   const handleLogout = () => {
-    localStorage.removeItem('userRole');
-    localStorage.removeItem('userEmail');
-    localStorage.removeItem('userFullName');
-    setIsLoggedIn(false);
-    setUserRole('');
-    setUserEmail('');
+    logout();
     navigate('/');
   };
 
   const navLinks = [
     { path: '/facility/dashboard', label: 'Dashboard' },
     { path: '/facility/management', label: 'Facility Management' },
+    { path: '/facility/add-court', label: 'Add Court' },
     { path: '/facility/time-slots', label: 'Time Slots' },
     { path: '/facility/bookings', label: 'Bookings' },
     { path: '/facility/profile', label: 'Profile' }
@@ -134,7 +113,7 @@ const FacilityLayout = ({ children }) => {
               <div className="flex items-center gap-4">
                 <div className="flex flex-col items-end">
                   <span className={`text-xs font-medium ${isDark ? 'text-[#9dbeb9]' : 'text-[#5c8a83]'}`}>
-                    {userRole === 'facility-owner' ? 'Facility Owner' : userRole === 'admin' ? 'Admin' : 'Customer'}
+                    {userRole === 'facility_owner' ? 'Facility Owner' : userRole === 'admin' ? 'Admin' : 'Customer'}
                   </span>
                   <span className={`text-sm font-medium ${isDark ? 'text-white' : 'text-[#101817]'}`}>
                     {userEmail}

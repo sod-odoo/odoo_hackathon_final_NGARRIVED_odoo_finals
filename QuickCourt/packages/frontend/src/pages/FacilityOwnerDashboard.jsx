@@ -1,13 +1,28 @@
 import React, { useState } from 'react';
 import { useTheme } from '../contexts/ThemeContext';
-import { mockAnalytics, getFacilityMetrics, getPeakHours, getCourtPerformance } from '../data/mockAnalytics';
 import FacilityLayout from '../components/facility/FacilityLayout';
 import './FacilityOwnerDashboard.css';
 
 const FacilityOwnerDashboard = () => {
   const { isDark } = useTheme();
   const [dateRange, setDateRange] = useState('week'); // week, month, year
-  const metrics = getFacilityMetrics();
+  
+  // Placeholder data - replace with actual API calls
+  const metrics = {
+    totalBookings: 0,
+    activeCourts: 0,
+    totalEarnings: 0,
+    occupancyRate: 0
+  };
+
+  // Placeholder data for charts - replace with actual API calls
+  const chartData = {
+    dailyBookings: [],
+    monthlyBookings: [],
+    peakHours: [],
+    recentBookings: [],
+    maintenanceSchedule: []
+  };
 
   // KPI Card Component
   const KPICard = ({ title, value, subtitle, trend }) => (
@@ -88,17 +103,17 @@ const FacilityOwnerDashboard = () => {
       <div className="charts-grid">
         <Chart
           type="line"
-          data={mockAnalytics.dailyBookings}
+          data={chartData.dailyBookings}
           title="Booking Trends"
         />
         <Chart
           type="bar"
-          data={mockAnalytics.monthlyBookings}
+          data={chartData.monthlyBookings}
           title="Revenue Overview"
         />
         <Chart
           type="heatmap"
-          data={mockAnalytics.peakHours}
+          data={chartData.peakHours}
           title="Peak Hours"
         />
       </div>
@@ -107,7 +122,7 @@ const FacilityOwnerDashboard = () => {
       <div className="recent-activity">
         <h2>Recent Bookings</h2>
         <div className="activity-list">
-          {mockAnalytics.recentBookings.map(booking => (
+          {chartData.recentBookings.map(booking => (
             <div key={booking.id} className="activity-item">
               <div className="activity-content">
                 <div className="activity-header">
@@ -133,7 +148,7 @@ const FacilityOwnerDashboard = () => {
       <div className="maintenance-schedule">
         <h2>Upcoming Maintenance</h2>
         <div className="schedule-list">
-          {mockAnalytics.maintenanceSchedule.map(schedule => (
+          {chartData.maintenanceSchedule.map(schedule => (
             <div key={schedule.id} className="schedule-item">
               <div className="schedule-icon">🔧</div>
               <div className="schedule-content">

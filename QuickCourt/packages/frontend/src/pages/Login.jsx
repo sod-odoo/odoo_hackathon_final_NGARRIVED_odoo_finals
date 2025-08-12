@@ -1,28 +1,40 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
-import PasswordStrengthIndicator from '../components/PasswordStrengthIndicator';
-import { validatePassword } from '../utils/passwordValidation';
+import { useAuth } from '../contexts/AuthContext';
 import './Auth.css';
 
 const Login = () => {
   const { isDark } = useTheme();
+  const { login, isLoggedIn, userRole } = useAuth();
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     email: '',
     password: '',
-    role: 'customer' // Default role
+    role: 'customer' // Add default role
   });
   
+  const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [demoLoading, setDemoLoading] = useState('');
+  const [errors, setErrors] = useState({});
+  const [pendingRedirect, setPendingRedirect] = useState(null);
+
+  // Define the roles array
   const roles = [
     { id: 'customer', label: 'Customer' },
     { id: 'facility-owner', label: 'Facility Owner' },
     { id: 'admin', label: 'Admin' }
   ];
-  const [showPassword, setShowPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [demoLoading, setDemoLoading] = useState('');
-  const [errors, setErrors] = useState({});
+
+  // Handle redirect after login state is updated
+  useEffect(() => {
+    if (pendingRedirect && isLoggedIn && userRole) {
+      console.log('Login useEffect - authentication ready, navigating to:', pendingRedirect);
+      navigate(pendingRedirect);
+      setPendingRedirect(null);
+    }
+  }, [pendingRedirect, isLoggedIn, userRole, navigate]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -43,43 +55,77 @@ const Login = () => {
     // Clear previous errors
     setErrors({});
     
-    // Validate password strength for login (optional but good practice)
-    if (formData.password && !validatePassword(formData.password).isValid) {
-      setErrors({ password: 'Invalid password format' });
+    // Validate required fields
+    if (!formData.email || !formData.password) {
+      setErrors({ general: 'Email and password are required' });
       return;
     }
     
     setIsLoading(true);
     setDemoLoading(''); // Reset demo loading state
     
-    // Form data ready for submission
-    
-    // Simulate API call
-    setTimeout(() => {
+    try {
+      const response = await fetch('http://localhost:5000/api/v1/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email: formData.email,
+          password: formData.password
+        }),
+      });
+      
+      const data = await response.json();
+      
+      if (response.ok) {
+        console.log('Login successful, user data:', data.user);
+        
+        // Store tokens and user data
+        localStorage.setItem('accessToken', data.access_token);
+        localStorage.setItem('refreshToken', data.refresh_token);
+        localStorage.setItem('userData', JSON.stringify(data.user));
+        
+        // Debug: Check localStorage values
+        console.log('localStorage after setting:', {
+          accessToken: localStorage.getItem('accessToken'),
+          userRole: localStorage.getItem('userRole'),
+          userEmail: localStorage.getItem('userEmail')
+        });
+        
+        // Use authentication context to login
+        login(data.user.role, data.user.email, data.user.full_name, data.access_token);
+        
+        // Set pending redirect based on user role
+        switch (data.user.role) {
+          case 'facility_owner':
+            console.log('Setting pending redirect to facility dashboard');
+            setPendingRedirect('/facility/dashboard');
+            break;
+          case 'admin':
+            console.log('Setting pending redirect to admin dashboard');
+            setPendingRedirect('/admin/dashboard');
+            break;
+          default:
+            console.log('Setting pending redirect to customer dashboard');
+            setPendingRedirect('/dashboard');
+        }
+        
+        // Fallback navigation after a short delay in case useEffect doesn't trigger
+        setTimeout(() => {
+          if (pendingRedirect) {
+            console.log('Fallback navigation to:', pendingRedirect);
+            navigate(pendingRedirect);
+          }
+        }, 500);
+      } else {
+        setErrors({ general: data.error || 'Login failed' });
+      }
+    } catch (error) {
+      setErrors({ general: 'Network error. Please try again.' });
+    } finally {
       setIsLoading(false);
-      
-      // Store user role in localStorage for role-based access control
-      localStorage.setItem('userRole', formData.role);
-      localStorage.setItem('userEmail', formData.email);
-      
-      // Store admin token if admin role
-      if (formData.role === 'admin') {
-        localStorage.setItem('adminToken', 'admin-auth-token-' + Date.now());
-      }
-      
-      // Redirect based on role
-      switch (formData.role) {
-        case 'facility-owner':
-          navigate('/facility/dashboard');
-          break;
-        case 'admin':
-          // Redirect to admin dashboard
-          navigate('/admin/dashboard');
-          break;
-        default:
-          navigate('/dashboard');
-      }
-    }, 1000);
+    }
   };
 
   const EyeIcon = () => (
@@ -108,12 +154,12 @@ const Login = () => {
                     className={`role-btn ${formData.role === role.id ? 'active' : ''}`}
                     onClick={() => setFormData(prev => ({ ...prev, role: role.id }))}
                   >
-                    {role.id === 'customer' && (
+                    {role.id === 'user' && (
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
                       </svg>
                     )}
-                    {role.id === 'facility-owner' && (
+                    {role.id === 'facility_owner' && (
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/>
                       </svg>
@@ -170,7 +216,6 @@ const Login = () => {
                   <EyeIcon />
                 </button>
               </div>
-              <PasswordStrengthIndicator password={formData.password} showRequirements={false} />
               {errors.password && <p className="error-message">{errors.password}</p>}
             </div>
 
@@ -227,8 +272,8 @@ const Login = () => {
                <div className="demo-account">
                  <h4>👤 Customer Account</h4>
                  <div className="demo-details">
-                   <p><strong>Email:</strong> customer@demo.com</p>
-                   <p><strong>Password:</strong> Demo123!</p>
+                   <p><strong>Email:</strong> john@example.com</p>
+                   <p><strong>Password:</strong> password123</p>
                    <p><strong>Role:</strong> <span className="role-badge customer">Customer</span></p>
                  </div>
                  <button 
@@ -238,9 +283,9 @@ const Login = () => {
                    onClick={() => {
                      setDemoLoading('customer');
                      setFormData({
-                       email: 'customer@demo.com',
-                       password: 'Demo123!',
-                       role: 'customer'
+                       email: 'john@example.com',
+                       password: 'password123',
+                       role: 'user'
                      });
                      // Auto-submit after a brief delay to ensure state is updated
                      setTimeout(() => {
@@ -255,8 +300,8 @@ const Login = () => {
                <div className="demo-account">
                  <h4>🏢 Facility Owner Account</h4>
                  <div className="demo-details">
-                   <p><strong>Email:</strong> facility@demo.com</p>
-                   <p><strong>Password:</strong> Facility123!</p>
+                   <p><strong>Email:</strong> mike@example.com</p>
+                   <p><strong>Password:</strong> password123</p>
                    <p><strong>Role:</strong> <span className="role-badge facility">Facility Owner</span></p>
                  </div>
                  <button 
@@ -266,9 +311,9 @@ const Login = () => {
                    onClick={() => {
                      setDemoLoading('facility');
                      setFormData({
-                       email: 'facility@demo.com',
-                       password: 'Facility123!',
-                       role: 'facility-owner'
+                       email: 'mike@example.com',
+                       password: 'password123',
+                       role: 'owner'
                      });
                      // Auto-submit after a brief delay to ensure state is updated
                      setTimeout(() => {

@@ -1,19 +1,19 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
-import PasswordStrengthIndicator from '../components/PasswordStrengthIndicator';
-import { validatePassword } from '../utils/passwordValidation';
+import { useAuth } from '../contexts/AuthContext';
 import './Auth.css';
 
 const SignUp = () => {
   const { isDark } = useTheme();
+  const { login } = useAuth();
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
     password: '',
     confirmPassword: '',
-    role: 'customer' // Default role
+    role: 'user' // Default role - matches backend UserRole.USER
   });
   const [errors, setErrors] = useState({});
   const [showPassword, setShowPassword] = useState(false);
@@ -29,11 +29,10 @@ const SignUp = () => {
 
   // Check if form is ready to submit
   const isFormValid = () => {
-    const passwordValidation = validatePassword(formData.password);
     return (
       formData.fullName.trim() &&
       formData.email.trim() &&
-      passwordValidation.isValid &&
+      formData.password.trim() &&
       formData.password === formData.confirmPassword
     );
   };
@@ -57,13 +56,6 @@ const SignUp = () => {
     // Clear previous errors
     setErrors({});
     
-    // Validate password strength
-    const passwordValidation = validatePassword(formData.password);
-    if (!passwordValidation.isValid) {
-      setErrors({ password: 'Password does not meet requirements' });
-      return;
-    }
-    
     // Validate passwords match
     if (formData.password !== formData.confirmPassword) {
       setErrors({ confirmPassword: 'Passwords do not match' });
@@ -72,27 +64,48 @@ const SignUp = () => {
     
     setIsLoading(true);
     
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false);
+    try {
+      // Call registration API
+      const response = await fetch('/api/v1/auth/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          full_name: formData.fullName,
+          email: formData.email,
+          password: formData.password,
+          role: formData.role
+        }),
+      });
       
-      // Store user role in localStorage for role-based access control
-      localStorage.setItem('userRole', formData.role);
-      localStorage.setItem('userEmail', formData.email);
-      localStorage.setItem('userFullName', formData.fullName);
+      const data = await response.json();
       
-      // Redirect based on role
-      if (formData.role === 'facility-owner') {
-        // Facility owners need to complete their profile first
-        navigate('/facility/setup');
-      } else if (formData.role === 'admin') {
-        // Admin users go to facility dashboard for now
-        navigate('/facility/dashboard');
+      if (response.ok) {
+        // Store tokens and user data for immediate login
+        localStorage.setItem('accessToken', data.access_token);
+        localStorage.setItem('refreshToken', data.refresh_token);
+        localStorage.setItem('userData', JSON.stringify(data.user));
+        
+        // Clear any old verification data
+        localStorage.removeItem('userEmail');
+        localStorage.removeItem('userFullName');
+        localStorage.removeItem('userRole');
+        
+        // Redirect based on user role
+        if (data.user.role === 'facility_owner') {
+          navigate('/facility/dashboard');
+        } else {
+          navigate('/dashboard');
+        }
       } else {
-        // Regular customers go through email verification
-        navigate('/verification');
+        setErrors({ general: data.error || 'Registration failed' });
       }
-    }, 1000);
+    } catch (error) {
+      setErrors({ general: 'Network error. Please try again.' });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const EyeIcon = () => (
@@ -198,7 +211,6 @@ const SignUp = () => {
                   <EyeIcon />
                 </button>
               </div>
-              <PasswordStrengthIndicator password={formData.password} />
               {errors.password && <div className="error-message">{errors.password}</div>}
             </div>
 

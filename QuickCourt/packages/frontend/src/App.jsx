@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { ThemeProvider } from './contexts/ThemeContext';
-import Navbar from './components/Navbar';
-import CustomerNavbar from './components/CustomerNavbar';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { AdminAuthProvider } from './contexts/AdminAuthContext';
+
 import Footer from './components/Footer';
+import CustomerNavbar from './components/CustomerNavbar';
 
 // Import all page components
 import LandingPage from './pages/LandingPage';
@@ -24,11 +26,17 @@ import FacilityOwnerDashboard from './pages/FacilityOwnerDashboard';
 import FacilityManagement from './pages/FacilityManagement';
 import FacilityBookings from './pages/FacilityBookings';
 import OwnerProfile from './pages/OwnerProfile';
+import AddCourt from './pages/AddCourt';
 import Bookings from './pages/Bookings'; // Added import for Bookings page
 import AdminLayout from './components/admin/AdminLayout'; // Added import for AdminLayout
 import AdminDashboard from './pages/admin/AdminDashboard'; // Added import for AdminDashboard
 import FacilityApproval from './pages/admin/FacilityApproval'; // Added import for FacilityApproval
 import UserManagement from './pages/admin/UserManagement'; // Added import for UserManagement
+import AdminProfile from './pages/admin/AdminProfile'; // Added import for AdminProfile
+import AdminLogin from './pages/admin/AdminLogin'; // Added import for AdminLogin
+import ProtectedAdminRoute from './components/admin/ProtectedAdminRoute'; // Added import for ProtectedAdminRoute
+import FacilityLayout from './components/facility/FacilityLayout'; // Added import for FacilityLayout
+import ProtectedFacilityOwnerRoute from './components/facility/ProtectedFacilityOwnerRoute'; // Added import for ProtectedFacilityOwnerRoute
 
 // Import global styles
 import './styles/global.css';
@@ -296,32 +304,20 @@ const usePageLoading = () => {
 // Component to conditionally render navbar and footer
 const ConditionalLayout = () => {
   const location = useLocation();
+  
   const isLandingPage = location.pathname === '/';
   const isFacilityOwnerPage = location.pathname.startsWith('/facility/');
   const isAdminPage = location.pathname.startsWith('/admin/');
-  const isCustomerPage = location.pathname.startsWith('/dashboard') || 
-                        location.pathname.startsWith('/venues') || 
-                        location.pathname.startsWith('/discover') || 
-                        location.pathname.startsWith('/booking') || 
-                        location.pathname.startsWith('/profile') ||
-                        location.pathname.startsWith('/venue/');
   
+  // Don't render navbar and footer on landing page, facility owner pages, or admin pages
   if (isLandingPage || isFacilityOwnerPage || isAdminPage) {
-    return null; // Don't render navbar and footer on landing page, facility owner pages, or admin pages
+    return null;
   }
   
-  if (isCustomerPage) {
-    return (
-      <>
-        <CustomerNavbar />
-        <Footer />
-      </>
-    );
-  }
-  
+  // Show CustomerNavbar on customer pages
   return (
     <>
-      <Navbar />
+      <CustomerNavbar />
       <Footer />
     </>
   );
@@ -355,28 +351,80 @@ const MainContent = () => {
       <Route path="/venue/:id" element={<VenueDetails />} />
       <Route path="/verification" element={<Verification />} />
       
-      {/* Facility Owner Routes */}
-      <Route path="/facility/dashboard" element={<FacilityOwnerDashboard />} />
-      <Route path="/facility/management" element={<FacilityManagement />} />
-      <Route path="/facility/bookings" element={<FacilityBookings />} />
-      <Route path="/facility/time-slots" element={<TimeSlotManagement />} />
-      <Route path="/facility/profile" element={<OwnerProfile />} />
+      {/* Facility Owner Routes - Protected with FacilityLayout and Role Check */}
+      <Route path="/facility" element={<Navigate to="/facility/dashboard" replace />} />
+      <Route path="/facility/dashboard" element={
+        <ProtectedFacilityOwnerRoute>
+          <FacilityLayout>
+            <FacilityOwnerDashboard />
+          </FacilityLayout>
+        </ProtectedFacilityOwnerRoute>
+      } />
+      <Route path="/facility/management" element={
+        <ProtectedFacilityOwnerRoute>
+          <FacilityLayout>
+            <FacilityManagement />
+          </FacilityLayout>
+        </ProtectedFacilityOwnerRoute>
+      } />
+      <Route path="/facility/add-court" element={
+        <ProtectedFacilityOwnerRoute>
+          <FacilityLayout>
+            <AddCourt />
+          </FacilityLayout>
+        </ProtectedFacilityOwnerRoute>
+      } />
+      <Route path="/facility/bookings" element={
+        <ProtectedFacilityOwnerRoute>
+          <FacilityLayout>
+            <FacilityBookings />
+          </FacilityLayout>
+        </ProtectedFacilityOwnerRoute>
+      } />
+      <Route path="/facility/time-slots" element={
+        <ProtectedFacilityOwnerRoute>
+          <FacilityLayout>
+            <TimeSlotManagement />
+          </FacilityLayout>
+        </ProtectedFacilityOwnerRoute>
+      } />
+      <Route path="/facility/profile" element={
+        <ProtectedFacilityOwnerRoute>
+          <FacilityLayout>
+            <OwnerProfile />
+          </FacilityLayout>
+        </ProtectedFacilityOwnerRoute>
+      } />
       
-      {/* Admin Routes */}
+      {/* Admin Routes - Protected with AdminAuthProvider */}
+      <Route path="/admin/login" element={<AdminLogin />} />
       <Route path="/admin/dashboard" element={
-        <AdminLayout>
-          <AdminDashboard />
-        </AdminLayout>
+        <ProtectedAdminRoute>
+          <AdminLayout>
+            <AdminDashboard />
+          </AdminLayout>
+        </ProtectedAdminRoute>
       } />
       <Route path="/admin/facility-approval" element={
-        <AdminLayout>
-          <FacilityApproval />
-        </AdminLayout>
+        <ProtectedAdminRoute>
+          <AdminLayout>
+            <FacilityApproval />
+          </AdminLayout>
+        </ProtectedAdminRoute>
       } />
       <Route path="/admin/user-management" element={
-        <AdminLayout>
-          <UserManagement />
-        </AdminLayout>
+        <ProtectedAdminRoute>
+          <AdminLayout>
+            <UserManagement />
+          </AdminLayout>
+        </ProtectedAdminRoute>
+      } />
+      <Route path="/admin/profile" element={
+        <ProtectedAdminRoute>
+          <AdminLayout>
+            <AdminProfile />
+          </AdminLayout>
+        </ProtectedAdminRoute>
       } />
       
       {/* Catch-all route for 404 */}
@@ -394,16 +442,20 @@ function App() {
 
   return (
     <ThemeProvider>
-      <Router>
-        <ErrorBoundary>
-          <div className="App">
-            <ConditionalLayout />
-            <main className="main-content">
-              <MainContent />
-            </main>
-          </div>
-        </ErrorBoundary>
-      </Router>
+      <AuthProvider>
+        <AdminAuthProvider>
+          <Router>
+            <ErrorBoundary>
+              <div className="App">
+                <ConditionalLayout />
+                <main className="main-content">
+                  <MainContent />
+                </main>
+              </div>
+            </ErrorBoundary>
+          </Router>
+        </AdminAuthProvider>
+      </AuthProvider>
     </ThemeProvider>
   );
 }

@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
-import { getVenueById } from '../data/mockVenues';
 
 const VenueDetails = () => {
   const { isDark } = useTheme();
@@ -15,13 +14,23 @@ const VenueDetails = () => {
   const [activeTab, setActiveTab] = useState('overview');
 
   useEffect(() => {
-    const venueData = getVenueById(parseInt(id));
-    if (venueData) {
-      setVenue(venueData);
-      if (venueData.courts && venueData.courts.length > 0) {
-        setSelectedCourt(venueData.courts[0]);
-      }
-    }
+    // TODO: Replace with actual API call to fetch venue data
+    // const fetchVenue = async () => {
+    //   try {
+    //     const response = await fetch(`/api/venues/${id}`);
+    //     const venueData = await response.json();
+    //     setVenue(venueData);
+    //     if (venueData.courts && venueData.courts.length > 0) {
+    //       setSelectedCourt(venueData.courts[0]);
+    //     }
+    //   } catch (error) {
+    //     console.error('Failed to fetch venue:', error);
+    //   }
+    // };
+    // fetchVenue();
+    
+    // Placeholder: Set venue to null for now
+    setVenue(null);
   }, [id]);
 
   if (!venue) {

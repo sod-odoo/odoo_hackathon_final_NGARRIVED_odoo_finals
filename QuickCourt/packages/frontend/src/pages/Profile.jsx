@@ -1,194 +1,331 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
-import ProfileLayout from '../components/profile/ProfileLayout';
+import { useAuth } from '../contexts/AuthContext';
+import profileService from '../services/profileService';
+import './Profile.css';
 
 const Profile = () => {
   const navigate = useNavigate();
   const { isDark } = useTheme();
-  const [searchQuery, setSearchQuery] = useState('');
+  const { isLoggedIn, userRole, user } = useAuth();
+
+  // State for profile data
+  const [userProfile, setUserProfile] = useState({});
+  const [bookings, setBookings] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  // State for active tab
   const [activeTab, setActiveTab] = useState('all');
 
-  // Mock user data - replace with actual user data from your auth context
-  const user = {
-    name: 'Sophia Clark',
-    contact: '+1-555-123-4567 sophia.clark@email.com',
-    avatar: 'https://example.com/avatar.jpg',
-    completionPercentage: 75
+  // State for pagination
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [bookingsPerPage] = useState(6);
+
+  useEffect(() => {
+    if (!isLoggedIn) {
+      navigate('/login');
+      return;
+    }
+    
+    if (userRole !== 'user') {
+      navigate('/');
+      return;
+    }
+    
+    loadProfileData();
+  }, [isLoggedIn, userRole, navigate]);
+
+  useEffect(() => {
+    loadBookings();
+  }, [activeTab, currentPage]);
+
+  const loadProfileData = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      const [profileData, bookingsData] = await Promise.all([
+        profileService.getUserProfile(),
+        profileService.getUserBookings(activeTab, currentPage, bookingsPerPage)
+      ]);
+      
+      if (profileData.success) {
+        setUserProfile(profileData.user || {});
+      }
+      
+      if (bookingsData.success) {
+        setBookings(bookingsData.bookings || []);
+        setTotalPages(Math.ceil((bookingsData.total || 0) / bookingsPerPage));
+      }
+    } catch (err) {
+      console.error('Error loading profile data:', err);
+      setError('Failed to load profile data. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadBookings = async () => {
+    try {
+      const response = await profileService.getUserBookings(activeTab, currentPage, bookingsPerPage);
+      
+      if (response.success) {
+        setBookings(response.bookings || []);
+        setTotalPages(Math.ceil((response.total || 0) / bookingsPerPage));
+      }
+    } catch (err) {
+      console.error('Error loading bookings:', err);
+    }
+  };
+
+  const handleTabChange = (tab) => {
+    setActiveTab(tab);
+    setCurrentPage(1);
   };
 
   const handleEditProfile = () => {
     navigate('/edit-profile');
   };
 
-  const handleBookingAction = (bookingId, action) => {
-    // Handle booking actions (cancel, review, etc.)
-    console.log(`Booking ${bookingId} action: ${action}`);
+  const handlePasswordChange = () => {
+    navigate('/change-password');
   };
 
-  return (
-    <ProfileLayout
-      user={user}
-      onEditProfile={handleEditProfile}
-      completionPercentage={user.completionPercentage}
+  const getStatusColor = (status) => {
+    const statusColors = {
+      'upcoming': '#10b981',
+      'past': '#6b7280',
+      'cancelled': '#ef4444',
+      'completed': '#3b82f6'
+    };
+    return statusColors[status] || '#6b7280';
+  };
+
+  const formatDate = (dateString) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', {
+      weekday: 'short',
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
+    });
+  };
+
+  const formatTime = (timeString) => {
+    return timeString ? timeString.substring(0, 5) : '';
+  };
+
+  const getBookingStats = () => {
+    const stats = {
+      total: bookings.length,
+      upcoming: bookings.filter(b => b.status === 'upcoming').length,
+      completed: bookings.filter(b => b.status === 'completed').length,
+      cancelled: bookings.filter(b => b.status === 'cancelled').length
+    };
+    return stats;
+  };
+
+  const renderBookingCard = (booking) => (
+    <div 
+      key={booking.id} 
+      className={`booking-card ${isDark ? 'dark' : ''}`}
     >
-      <div className="pb-3">
-        <div className={`flex border-b px-4 gap-8 transition-colors duration-200 ${
-          isDark ? 'border-[#3d5c57]' : 'border-[#d4e2e0]'
-        }`}>
-          <button
-            className={`flex flex-col items-center justify-center border-b-[3px] pb-[13px] pt-4 transition-colors duration-200 ${
-              activeTab === 'all'
-                ? 'border-b-[#67ccbd] text-[#67ccbd]'
-                : isDark 
-                  ? 'border-b-transparent text-[#9dbeb9] hover:text-white' 
-                  : 'border-b-transparent text-[#5c8a83] hover:text-[#101817]'
-            }`}
-            onClick={() => setActiveTab('all')}
+      <div className="booking-header">
+        <div className="booking-status" style={{ backgroundColor: getStatusColor(booking.status) }}>
+          {booking.status}
+        </div>
+        <div className="booking-date">{formatDate(booking.booking_date)}</div>
+      </div>
+      
+      <div className="booking-content">
+        <h3 className="venue-name">{booking.venue_name || 'Venue Name'}</h3>
+        <p className="venue-location">{booking.venue_location || 'Location'}</p>
+        
+        <div className="booking-details">
+          <div className="detail-item">
+            <span className="detail-label">Sport:</span>
+            <span className="detail-value">{booking.sport || 'Sport'}</span>
+          </div>
+          <div className="detail-item">
+            <span className="detail-label">Time:</span>
+            <span className="detail-value">
+              {formatTime(booking.start_time)} - {formatTime(booking.end_time)}
+            </span>
+          </div>
+          <div className="detail-item">
+            <span className="detail-label">Total:</span>
+            <span className="detail-value price">₹{booking.total_amount || 0}</span>
+          </div>
+        </div>
+        
+        <div className="booking-actions">
+          <button 
+            className="view-details-btn"
+            onClick={() => navigate(`/booking/${booking.id}`)}
           >
-            <p className="text-sm font-bold leading-normal tracking-[0.015em]">
-              All Bookings
-            </p>
-          </button>
-          <button
-            className={`flex flex-col items-center justify-center border-b-[3px] pb-[13px] pt-4 transition-colors duration-200 ${
-              activeTab === 'cancelled'
-                ? 'border-b-[#67ccbd] text-[#67ccbd]'
-                : isDark 
-                  ? 'border-b-transparent text-[#9dbeb9] hover:text-white' 
-                  : 'border-b-transparent text-[#5c8a83] hover:text-[#101817]'
-            }`}
-            onClick={() => setActiveTab('cancelled')}
-          >
-            <p className="text-sm font-bold leading-normal tracking-[0.015em]">
-              Cancelled
-            </p>
+            View Details
           </button>
         </div>
       </div>
+    </div>
+  );
 
-      <div className="px-4 py-3">
-        <label className="flex flex-col min-w-40 h-12 w-full">
-          <div className="flex w-full flex-1 items-stretch rounded-lg h-full">
-            <div className={`flex border-none items-center justify-center pl-4 rounded-l-lg border-r-0 transition-colors duration-200 ${
-              isDark 
-                ? 'bg-[#1f2e2c] text-[#9dbeb9]' 
-                : 'bg-[#eaf1f0] text-[#5c8a83]'
-            }`}>
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 256 256">
-                <path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z" />
-              </svg>
-            </div>
-            <input
-              placeholder="Search & Filter"
-              className={`form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg focus:outline-0 focus:ring-0 border-none focus:border-none h-full px-4 rounded-l-none border-l-0 pl-2 text-base font-normal leading-normal transition-colors duration-200 ${
-                isDark 
-                  ? 'bg-[#1f2e2c] text-white placeholder-[#9dbeb9]' 
-                  : 'bg-[#eaf1f0] text-[#101817] placeholder-[#5c8a83]'
-              }`}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-          </div>
-        </label>
-      </div>
-
-      <h3 className={`text-lg font-bold leading-tight tracking-[-0.015em] px-4 pb-2 pt-4 transition-colors duration-200 ${
-        isDark ? 'text-white' : 'text-[#101817]'
-      }`}>
-        Upcoming Bookings
-      </h3>
-
-      {/* Example Booking Card */}
-      <div className="p-4">
-        <div className={`flex items-stretch justify-between gap-4 rounded-lg p-4 shadow-[0_0_4px_rgba(0,0,0,0.1)] transition-colors duration-200 ${
-          isDark ? 'bg-[#1f2e2c]' : 'bg-[#f9fbfb]'
-        }`}>
-          <div className="flex flex-col gap-1 flex-[2_2_0px]">
-            <p className={`text-sm font-normal leading-normal transition-colors duration-200 ${
-              isDark ? 'text-[#9dbeb9]' : 'text-[#5c8a83]'
-            }`}>Upcoming</p>
-            <p className={`text-base font-bold leading-tight transition-colors duration-200 ${
-              isDark ? 'text-white' : 'text-[#101817]'
-            }`}>Tennis Court 1</p>
-            <p className={`text-sm font-normal leading-normal transition-colors duration-200 ${
-              isDark ? 'text-[#9dbeb9]' : 'text-[#5c8a83]'
-            }`}>
-              July 20, 2024, 10:00 AM - 11:00 AM
-            </p>
-          </div>
-          <div
-            className="w-full bg-center bg-no-repeat aspect-video bg-cover rounded-lg flex-1"
-            style={{
-              backgroundImage: `url("https://example.com/tennis-court.jpg")`
-            }}
-          />
+  if (loading && !userProfile.id) {
+    return (
+      <div className={`profile-page ${isDark ? 'dark' : ''}`}>
+        <div className="loading-container">
+          <div className="loading-spinner"></div>
+          <p>Loading your profile...</p>
         </div>
       </div>
+    );
+  }
 
-      <h3 className={`text-lg font-bold leading-tight tracking-[-0.015em] px-4 pb-2 pt-4 transition-colors duration-200 ${
-        isDark ? 'text-white' : 'text-[#101817]'
-      }`}>
-        Past Bookings
-      </h3>
-
-      {/* Example Past Booking Card */}
-      <div className="p-4">
-        <div className={`flex items-stretch justify-between gap-4 rounded-lg p-4 shadow-[0_0_4px_rgba(0,0,0,0.1)] transition-colors duration-200 ${
-          isDark ? 'bg-[#1f2e2c]' : 'bg-[#f9fbfb]'
-        }`}>
-          <div className="flex flex-col gap-1 flex-[2_2_0px]">
-            <p className={`text-sm font-normal leading-normal transition-colors duration-200 ${
-              isDark ? 'text-[#9dbeb9]' : 'text-[#5c8a83]'
-            }`}>Completed</p>
-            <p className={`text-base font-bold leading-tight transition-colors duration-200 ${
-              isDark ? 'text-white' : 'text-[#101817]'
-            }`}>Basketball Court 2</p>
-            <p className={`text-sm font-normal leading-normal transition-colors duration-200 ${
-              isDark ? 'text-[#9dbeb9]' : 'text-[#5c8a83]'
-            }`}>
-              July 15, 2024, 2:00 PM - 3:00 PM
-            </p>
-          </div>
-          <div
-            className="w-full bg-center bg-no-repeat aspect-video bg-cover rounded-lg flex-1"
-            style={{
-              backgroundImage: `url("https://example.com/basketball-court.jpg")`
-            }}
-          />
-        </div>
-      </div>
-
-      {/* Rating Section */}
-      <div className="p-4">
-        <div className={`flex items-center gap-4 p-4 rounded-lg transition-colors duration-200 ${
-          isDark ? 'bg-[#1f2e2c]' : 'bg-[#f9fbfb]'
-        }`}>
-          <div className="flex flex-col gap-2">
-            <p className={`text-base font-medium leading-normal transition-colors duration-200 ${
-              isDark ? 'text-white' : 'text-[#101817]'
-            }`}>Rate your experience</p>
-            <div className="flex gap-1">
-              {[1, 2, 3, 4, 5].map((star) => (
-                <button
-                  key={star}
-                  className="text-[#67ccbd] hover:text-[#5c8a83] transition-colors duration-200"
-                >
-                  ★
-                </button>
-              ))}
+  return (
+    <div className={`profile-page ${isDark ? 'dark' : ''}`}>
+      <div className="profile-container">
+        {/* Profile Header */}
+        <div className="profile-header">
+          <div className="profile-avatar">
+            <div className="avatar-placeholder">
+              {userProfile.first_name ? userProfile.first_name.charAt(0).toUpperCase() : 'U'}
             </div>
           </div>
-          <button className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 ${
-            isDark 
-              ? 'bg-[#67ccbd] text-white hover:bg-[#5c8a83]' 
-              : 'bg-[#67ccbd] text-white hover:bg-[#5c8a83]'
-          }`}>
-            Submit Review
-          </button>
+          
+          <div className="profile-info">
+            <h1>{userProfile.first_name ? `${userProfile.first_name} ${userProfile.last_name || ''}` : 'User Profile'}</h1>
+            <p className="user-email">{userProfile.email || user?.email || 'user@example.com'}</p>
+            <p className="user-role">Sports Enthusiast</p>
+          </div>
+          
+          <div className="profile-actions">
+            <button onClick={handleEditProfile} className="edit-profile-btn">
+              Edit Profile
+            </button>
+            <button onClick={handlePasswordChange} className="change-password-btn">
+              Change Password
+            </button>
+          </div>
+        </div>
+
+        {/* Profile Stats */}
+        <div className="profile-stats">
+          {(() => {
+            const stats = getBookingStats();
+            return (
+              <>
+                <div className="stat-card">
+                  <div className="stat-number">{stats.total}</div>
+                  <div className="stat-label">Total Bookings</div>
+                </div>
+                <div className="stat-card">
+                  <div className="stat-number">{stats.upcoming}</div>
+                  <div className="stat-label">Upcoming</div>
+                </div>
+                <div className="stat-card">
+                  <div className="stat-number">{stats.completed}</div>
+                  <div className="stat-label">Completed</div>
+                </div>
+                <div className="stat-card">
+                  <div className="stat-number">{stats.cancelled}</div>
+                  <div className="stat-label">Cancelled</div>
+                </div>
+              </>
+            );
+          })()}
+        </div>
+
+        {/* Bookings Section */}
+        <div className="bookings-section">
+          <div className="section-header">
+            <h2>My Bookings</h2>
+            <button 
+              onClick={() => navigate('/venues')} 
+              className="browse-venues-btn"
+            >
+              Browse Venues
+            </button>
+          </div>
+
+          {/* Tabs */}
+          <div className="booking-tabs">
+            {['all', 'upcoming', 'past', 'cancelled'].map(tab => (
+              <button
+                key={tab}
+                className={`tab-btn ${activeTab === tab ? 'active' : ''}`}
+                onClick={() => handleTabChange(tab)}
+              >
+                {tab.charAt(0).toUpperCase() + tab.slice(1)}
+              </button>
+            ))}
+          </div>
+
+          {error && (
+            <div className="error-message">
+              <p>{error}</p>
+              <button onClick={loadProfileData} className="retry-btn">
+                Try Again
+              </button>
+            </div>
+          )}
+
+          {bookings.length === 0 && !loading && (
+            <div className="no-bookings">
+              <div className="no-bookings-icon">📅</div>
+              <h3>No {activeTab === 'all' ? '' : activeTab} bookings found</h3>
+              <p>Start your sports journey by booking your first venue!</p>
+              <button 
+                onClick={() => navigate('/venues')} 
+                className="browse-venues-btn"
+              >
+                Browse Venues
+              </button>
+            </div>
+          )}
+
+          {/* Bookings Grid */}
+          <div className="bookings-grid">
+            {bookings.map(renderBookingCard)}
+          </div>
+
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div className="pagination">
+              <button 
+                onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+                disabled={currentPage === 1}
+                className="pagination-btn"
+              >
+                Previous
+              </button>
+              
+              <div className="page-numbers">
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
+                  <button
+                    key={page}
+                    onClick={() => setCurrentPage(page)}
+                    className={`page-number ${currentPage === page ? 'active' : ''}`}
+                  >
+                    {page}
+                  </button>
+                ))}
+              </div>
+              
+              <button 
+                onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+                disabled={currentPage === totalPages}
+                className="pagination-btn"
+              >
+                Next
+              </button>
+            </div>
+          )}
         </div>
       </div>
-    </ProfileLayout>
+    </div>
   );
 };
 
